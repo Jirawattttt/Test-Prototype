@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype ระบบข้อมูล Site & Campaign</title>
+<meta name="claude:search" content="Clickable prototype of an internal data-management web app for publisher sites and advertiser campaigns, filled with mock data. Users sign in or register, set a name and team, browse tables, edit rows in a side panel with inline choices and searchable pickers, import CSV or XLSX files through a preview step, export data, and review a change history. Clean admin dashboard UI in Thai with a white sidebar.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-thai@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-thai@5/600.css">
+<style>
+:root{color-scheme:light;--bg:#F6F7FA;--sf:#fff;--bd:#E2E6EC;--bd2:#CDD3DC;--tx:#18202E;--tx2:#4F5A6B;--mu:#6B7486;--pr:#2754C5;--prd:#1E43A0;--prb:#EBF0FC;--ok:#17805A;--okb:#E5F4EC;--wa:#A35F00;--wab:#FFF3DC;--er:#BE3329;--erb:#FCEBEA;--gr:#EEF0F4;--sel:#EEF3FD;--pu:#5B35A6;--pub:#F1ECFB}
+*{box-sizing:border-box;min-width:0}body{margin:0;font:14px/1.5 'IBM Plex Sans Thai','Noto Sans Thai','Leelawadee UI',Tahoma,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.app{display:flex;min-height:100vh}
+.side{width:236px;background:#fff;border-right:1px solid var(--bd);flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:12px;align-items:center;padding:22px 20px}.logo{width:36px;height:36px;border-radius:10px;background:var(--pr);color:#fff;display:grid;place-items:center;font-weight:600;flex-shrink:0}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mu);font-size:12px}
+.nav{padding:4px 14px;flex:1}.nav button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;color:var(--tx2);padding:9px 14px;border-radius:10px;text-align:left;margin-bottom:4px;font-weight:500}
+.nav button.on{background:var(--prb);color:var(--prd);font-weight:600}.nav button:hover:not(.on){background:#F5F6F8}.nav .sec{color:var(--mu);font-size:12px;padding:16px 14px 6px;font-weight:500}
+.me{margin:14px;padding:12px;border-radius:12px;background:#F7F8FA;display:flex;gap:10px;align-items:center}.av{width:34px;height:34px;border-radius:50%;background:#DCE6FB;color:var(--prd);display:grid;place-items:center;font-weight:600;flex-shrink:0}
+.me div{font-size:13px;line-height:1.4}.me div span{color:var(--tx2);font-size:12px}.me button{margin-left:auto;background:none;border:0;color:var(--pr);font-size:12px;font-weight:600}
+.main{flex:1;padding:28px 32px 96px}
+.ph{display:flex;align-items:flex-start;gap:10px;margin-bottom:18px;flex-wrap:wrap}.ph h1{margin:0;font-size:26px;font-weight:600;line-height:1.3}.ph p{margin:4px 0 0;color:var(--tx2)}.ph .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--bd2);background:var(--sf);font-weight:500;white-space:nowrap}
+.btn.p{background:var(--pr);border-color:var(--pr);color:#fff;font-weight:600}.btn.p:hover{background:var(--prd)}.btn.d{color:var(--er);border-color:var(--er)}.btn.g{border-color:transparent;background:none;color:var(--pr);font-weight:600}.btn.sm{height:32px;padding:0 11px;font-size:13px}
+.btn:disabled{background:#C9D3EA;border-color:#C9D3EA;color:#fff;cursor:not-allowed}.btn:focus-visible,.chip:focus-visible,.seg:focus-visible,.pick:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px}.card h3{margin:0;font-size:16px}.ch{display:flex;align-items:center;padding:18px 20px 10px;gap:10px}.ch .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.kpi{padding:18px 20px}.kpi .l{color:var(--tx2);font-weight:600}.kpi .v{font-size:28px;font-weight:600;margin-top:6px}.kpi .s{color:var(--tx2);font-size:13px}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:20px}
+.qrow{display:grid;grid-template-columns:110px 1fr 60px 130px 44px 80px;align-items:center;gap:10px;padding:11px 20px;border-top:1px solid var(--bd)}.qrow .n{text-align:right;font-weight:600}
+.bar{height:8px;background:var(--gr);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#D98A1E;border-radius:4px}.lnk{color:var(--pr);cursor:pointer;font-weight:600;background:none;border:0;padding:0;text-align:right}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:500;background:var(--gr);color:var(--tx);white-space:nowrap}.tag.b{background:var(--prb);color:var(--prd)}.tag.ok{background:var(--okb);color:var(--ok)}.tag.w{background:var(--wab);color:var(--wa)}.tag.e{background:var(--erb);color:var(--er)}.tag.pu{background:var(--pub);color:var(--pu)}
+.tag.sp{background:#F3F4F6;color:var(--tx2);border:1px dashed #9AA3B2}button.tag.w{border:0;cursor:pointer}button.tag.w:hover{outline:1.5px solid var(--pr)}
+.pics{display:flex;gap:4px;flex-wrap:nowrap}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chip{height:34px;border-radius:17px;border:1px solid var(--bd2);background:var(--sf);padding:0 14px;font-weight:500;display:inline-flex;gap:8px;align-items:center}.chip small{color:var(--mu)}.chip.on{background:var(--prb);border:1.5px solid var(--pr);color:var(--prd);font-weight:600}.chip.on small{color:var(--pr)}.chip.warn{color:var(--wa)}
+.search{display:flex;align-items:center;gap:8px;height:40px;border:1px solid var(--bd2);border-radius:10px;padding:0 12px;background:var(--sf);width:380px}.search input{border:0;outline:0;flex:1;font-size:14px}.search:focus-within{border-color:var(--pr);box-shadow:0 0 0 1px var(--pr)}
+.sel{height:40px;border:1px solid var(--bd2);border-radius:10px;padding:0 10px;background:var(--sf);font-size:13px}
+.tog{display:inline-flex;align-items:center;gap:8px;color:var(--tx2);cursor:pointer;user-select:none}.tog input{width:18px;height:18px;accent-color:var(--pr)}
+.tw{overflow:auto}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;color:var(--tx2);font-weight:600;padding:12px 10px;background:#F8F9FB;border-bottom:1px solid var(--bd);white-space:nowrap;position:sticky;top:0;z-index:1}td{padding:10px;border-bottom:1px solid var(--bd);vertical-align:middle;height:46px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#FAFBFD}tbody tr.sel{background:var(--sel)}tbody tr.cur{box-shadow:inset 3px 0 0 var(--pr);background:var(--sel)}th:first-child,td:first-child{padding-left:16px;width:40px}td input[type=checkbox],th input[type=checkbox]{width:16px;height:16px;accent-color:var(--pr)}
+.stk{position:sticky;left:0;z-index:2;background:#fff}th.stk{background:#F8F9FB;z-index:3}.stk2{left:40px;box-shadow:inset -1px 0 0 var(--bd)}tbody tr:hover td.stk{background:#FAFBFD}tbody tr.sel td.stk,tbody tr.cur td.stk{background:var(--sel)}
+.t2{color:var(--tx2)}.mu{color:var(--mu)}.b6{font-weight:600}.trunc{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager{display:flex;align-items:center;gap:8px;padding:12px 16px;color:var(--tx2)}.pager .sp{flex:1}
+.skel td span{display:block;height:12px;border-radius:6px;background:var(--gr)}
+.empty{text-align:center;padding:48px 20px}.empty .ic{width:56px;height:56px;border-radius:50%;background:var(--gr);display:grid;place-items:center;margin:0 auto 12px;font-size:22px;color:var(--tx2)}
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.28);z-index:20}.drawer{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100vw;background:var(--sf);z-index:21;display:flex;flex-direction:column;border-left:1px solid var(--bd2)}
+.dh{padding:20px 28px 16px;border-bottom:1px solid var(--bd);display:flex;gap:12px;align-items:flex-start}.dh small{color:var(--tx2);font-weight:500}.dh h2{margin:2px 0 0;font-size:20px}.dh .nv{margin-left:auto;display:flex;gap:6px}.ib{width:32px;height:32px;border-radius:8px;border:1px solid var(--bd2);background:#fff;display:grid;place-items:center;font-size:16px;color:var(--tx2)}.ib.x{border:0;font-size:22px}.ib:disabled{opacity:.4;cursor:default}
+.db{padding:18px 28px;overflow:auto;flex:1}.db h4{margin:4px 0 14px;font-size:15px}.df{padding:14px 28px;border-top:1px solid var(--bd);display:flex;gap:10px;align-items:center}.df .sp{flex:1}
+.fld{margin-bottom:16px}.lab{display:block;font-weight:600;font-size:13px;margin-bottom:7px}.lab i{color:var(--er);font-style:normal}.lab code{font:12px inherit;color:var(--mu);font-weight:400;margin-left:6px}
+.inp{width:100%;height:42px;border:1px solid var(--bd2);border-radius:10px;padding:0 12px;background:var(--sf);font-size:14px}.inp:focus{outline:0;border-color:var(--pr);box-shadow:0 0 0 1px var(--pr)}.inp:disabled{background:#F7F8FA;color:var(--tx2)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.segs{display:flex;flex-wrap:wrap;gap:6px}.seg{height:34px;border:1px solid var(--bd2);border-radius:8px;background:#fff;padding:0 12px;font-weight:500;font-size:13px}.seg.on{background:var(--prb);border:1.5px solid var(--pr);color:var(--prd);font-weight:600}.seg.add{color:var(--pr);font-weight:600}
+.pick{width:100%;min-height:42px;border:1px solid var(--bd2);border-radius:10px;padding:6px 34px 6px 12px;background:var(--sf);text-align:left;position:relative;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pick:after{content:'';position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--tx2);border-bottom:2px solid var(--tx2);transform:translateY(-70%) rotate(45deg)}
+.pick .ph2{color:var(--mu)}.pick.chg,.inp.chg{border-color:var(--pr);box-shadow:0 0 0 1px var(--pr)}.pick:disabled{background:#F7F8FA;cursor:default}.pick:disabled:after{display:none}
+.was{color:var(--pr);font-size:12px;margin-top:5px}
+.note{border-radius:10px;padding:10px 12px;font-size:13px;margin:4px 0 14px;display:flex;gap:8px}.note.b{background:var(--prb);color:var(--prd)}.note.w{background:var(--wab);color:var(--wa)}.note.e{background:var(--erb);color:var(--er)}.note.g{background:#F3F4F6;color:var(--tx2)}
+.pop{position:fixed;z-index:50;background:#fff;border:1px solid var(--bd2);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.16);width:320px;display:flex;flex-direction:column;max-height:430px}
+.pop .ps{margin:10px;display:flex;align-items:center;gap:6px;border:1.5px solid var(--pr);border-radius:8px;padding:0 10px;height:36px}.pop .ps input{border:0;outline:0;flex:1;font-size:13px}
+.pop .pl{overflow:auto;padding:0 6px 6px}.pop .grp{font-size:12px;font-weight:600;color:var(--tx2);padding:8px 8px 4px}.pop .it{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:6px;font-size:13px}.pop .it small{margin-left:auto;color:var(--mu)}
+.pop .it.hi{background:var(--prb);color:var(--prd)}.pop .it.add{color:var(--prd);font-weight:600}.pop .it input{accent-color:var(--pr)}.pop .rec{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 4px}.pop .rec button{height:28px;border:1px solid var(--bd2);border-radius:14px;background:#fff;padding:0 10px;font-size:12px}
+.pop .pf{border-top:1px solid var(--bd);padding:8px 12px;font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:8px}.pop .pf .btn{margin-left:auto}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.32);z-index:40;display:grid;place-items:center;padding:16px}.modal{background:#fff;border-radius:16px;width:520px;max-width:100%;max-height:90vh;display:flex;flex-direction:column}
+.mh{padding:22px 26px 6px}.mh h3{margin:0;font-size:19px}.mh p{margin:4px 0 0;color:var(--tx2);font-size:13px}.mb{padding:10px 26px;overflow:auto}.mf{padding:14px 26px 20px;display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.radio{display:flex;align-items:center;gap:10px;border:1px solid var(--bd2);border-radius:9px;padding:8px 12px;margin-bottom:8px;cursor:pointer}.radio.on{background:var(--prb);border-color:var(--pr)}.radio input{accent-color:var(--pr)}.radio span{margin-left:auto;color:var(--tx2);font-size:13px}
+.bulk{position:fixed;bottom:24px;left:calc(50% + 118px);transform:translateX(-50%);background:#14203A;color:#fff;border-radius:14px;padding:6px;display:flex;gap:2px;align-items:center;z-index:15;box-shadow:0 12px 32px rgba(15,23,42,.3);white-space:nowrap;max-width:calc(100vw - 300px);overflow-x:auto}
+.bulk .cnt{display:flex;align-items:center;gap:8px;padding:0 10px 0 6px;font-weight:600;font-size:14px;color:#DCE3F0}.bulk .cnt i{font-style:normal;background:var(--pr);color:#fff;border-radius:8px;min-width:28px;height:26px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;font-size:13px}
+.bulk .sep{width:1px;height:22px;background:#33456E;margin:0 6px;flex-shrink:0}
+.bulk button{white-space:nowrap;background:transparent;border:0;color:#E6EBF5;border-radius:9px;height:36px;padding:0 12px;font-weight:500;font-size:14px;flex-shrink:0}.bulk button:hover{background:#26375C}.bulk .cv{opacity:.6;font-size:11px;margin-left:2px}
+.bulk .dg{color:#FF9D94}.bulk .dg:hover{background:rgba(190,51,41,.28)}.bulk .re{color:#86E3B5}.bulk .re:hover{background:rgba(23,128,90,.3)}
+.bulk .cl{width:36px;padding:0;font-size:20px;color:#9AA7C0;margin-left:2px}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:10px 18px;border-radius:10px;z-index:70}
+.steps{display:flex;gap:12px;align-items:center;padding:14px 20px;margin-bottom:16px}.step{display:flex;align-items:center;gap:8px;color:var(--mu);white-space:nowrap}.step i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;border:1px solid var(--bd2)}.step.on{color:var(--pr);font-weight:600}.step.on i{background:var(--pr);color:#fff;border-color:var(--pr)}.step.done{color:var(--tx)}.step.done i{background:var(--ok);color:#fff;border-color:var(--ok)}.steps .ln{flex:1;height:2px;background:var(--bd2)}
+.drop{border:2px dashed var(--bd2);border-radius:12px;padding:36px;text-align:center;color:var(--tx2);background:#fff;margin-top:6px}.drop.hov{border-color:var(--pr);background:var(--prb)}
+.sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}.sum{padding:12px 18px;border-left:5px solid}.sum .v{font-size:24px;font-weight:600}
+.tabs{display:flex;gap:22px;padding:0 20px;border-bottom:1px solid var(--bd)}.tabs button{background:none;border:0;padding:14px 0;color:var(--tx2);font-weight:500;border-bottom:2px solid transparent}.tabs button.on{color:var(--pr);border-color:var(--pr);font-weight:600}
+.strike{text-decoration:line-through;color:var(--tx2)}.new{color:var(--ok);font-weight:600}
+.nvbox{background:#FFFCF5;border:1.5px solid #E3B868;border-radius:12px;padding:14px 20px;margin-bottom:14px}.nvrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #F1E4C4;flex-wrap:wrap}.nvrow select{height:34px;border:1px solid var(--bd2);border-radius:8px;padding:0 8px;min-width:240px}.nvrow select.need{border:1.5px solid var(--wa);color:var(--wa);font-weight:600}
+.foot{position:fixed;left:236px;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);padding:14px 32px;display:flex;gap:10px;align-items:center;z-index:10}.foot .msg{flex:1;color:var(--tx2);font-size:13px}.foot .msg.w{color:var(--wa);font-weight:600}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg)}.abox{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:36px 40px;width:480px;max-width:100%}.abox h1{font-size:26px;margin:14px 0 4px}.abox p.t2{margin:0 0 20px}
+.gbtn{width:100%;height:46px;border:1px solid var(--bd2);border-radius:10px;background:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}.gbtn b{width:20px;height:20px;border-radius:50%;background:#4285F4;color:#fff;display:grid;place-items:center;font-size:11px}
+.or{display:flex;align-items:center;gap:12px;color:var(--mu);font-size:13px;margin:18px 0}.or:before,.or:after{content:'';flex:1;height:1px;background:var(--bd)}
+.big{width:100%;height:46px;justify-content:center;font-size:15px;margin-top:6px}.err{color:var(--er);font-size:12px;margin-top:5px}.okt{color:var(--ok);font-size:12px;margin-top:5px}
+.st2{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13px}.st2 i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;border:1px solid var(--bd2);color:var(--mu)}.st2 .on i{background:var(--pr);color:#fff;border-color:var(--pr)}.st2 .done i{background:var(--ok);color:#fff;border-color:var(--ok)}.st2 span{display:flex;gap:6px;align-items:center;font-weight:600}.st2 .ln{width:40px;height:2px;background:var(--bd2)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}.team{border:1.5px solid var(--bd2);border-radius:12px;padding:14px 16px;text-align:left;background:#fff}.team.on{border-color:var(--pr);background:var(--prb)}.team b{display:block;font-size:17px}.team span{color:var(--tx2);font-size:13px}
+.loglist .day{padding:12px 24px 4px;font-weight:600;color:var(--tx2);font-size:13px}.li{display:grid;grid-template-columns:70px 30px 70px 110px 180px 150px 1fr 110px;gap:10px;align-items:center;padding:10px 24px;border-top:1px solid var(--bd)}.li .avs{width:28px;height:28px;font-size:12px}
+.adm{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}.flist button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;border-radius:10px;margin-bottom:4px}.flist button.on{background:var(--prb);color:var(--prd);font-weight:600}.flist small{display:block;color:var(--tx2);font-weight:400}
+.vrow{display:grid;grid-template-columns:1fr 110px 170px auto;align-items:center;gap:10px;padding:10px 20px;border-top:1px solid var(--bd)}.vrow.hl{background:#FFFCF5}
+.demo{font-size:12px;color:var(--tx2);background:#F3F4F6;border-radius:8px;padding:8px 10px;margin-top:16px}
+.nav .bd{margin-left:auto;background:var(--wab);color:var(--wa);border-radius:10px;padding:0 8px;font-size:12px;font-weight:600;line-height:20px}
+.lang{display:flex;gap:4px;margin:0 14px 4px;padding:3px;background:#F3F4F6;border-radius:9px}.lang button{flex:1;border:0;background:none;border-radius:7px;height:26px;font-size:12px;font-weight:600;color:var(--tx2)}.lang button.on{background:#fff;color:var(--prd);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.topbar{display:none;align-items:center;gap:12px;margin:-12px 0 16px}.topbar button{width:40px;height:40px;border-radius:10px;border:1px solid var(--bd2);background:#fff;font-size:18px}
+.rh{margin-top:14px;border-top:1px solid var(--bd);padding-top:14px}.rhi{display:grid;grid-template-columns:86px 1fr;gap:8px;font-size:13px;padding:6px 0;border-top:1px dashed var(--bd)}.rhi:first-of-type{border-top:0}
+.modal.wide{width:780px}.hcols{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.hcols code{font:12px/1 inherit;background:#F3F4F6;border-radius:6px;padding:5px 8px;color:var(--tx)}.hcols code.rq{background:var(--prb);color:var(--prd);font-weight:600}
+.tmp{font:600 26px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center;padding:18px;background:#F7F8FA;border-radius:10px;margin:8px 0}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.btn:not(.p):disabled{background:#F3F4F6;border-color:var(--bd);color:var(--mu)}
+.ukp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+@media(max-width:900px){.side{display:none}.side.open{display:flex;position:fixed;left:0;top:0;z-index:35;box-shadow:0 0 0 100vmax rgba(15,23,42,.3)}.topbar{display:flex}.ukp{grid-template-columns:1fr 1fr}.kpis.k3{grid-template-columns:1fr}.ch{flex-wrap:wrap}.main{padding:28px 16px 96px}.foot{left:0}.bulk{left:50%}.kpis,.sums{grid-template-columns:1fr 1fr}.grid2,.adm{grid-template-columns:1fr}.search{width:100%}.li{grid-template-columns:60px 1fr;}.li>*:nth-child(n+3){grid-column:2}}
+tr.off td{color:var(--mu);background:#FAFAFB}tr.off td:nth-child(2) b,tr.off td:nth-child(2){text-decoration:line-through}
+.offtag{display:inline-block;margin-left:6px;font-size:11px;padding:1px 7px;border-radius:9px;background:#F1F2F4;color:var(--tx2);text-decoration:none}
+.btn.dg{color:var(--er);border-color:#E8B4AF}.btn.dg:hover{background:var(--erb)}
+.dopt{display:block;border:1.5px solid var(--bd2);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer}.dopt.on{border-color:var(--pr);background:var(--prb)}.dopt.on.del{border-color:var(--er);background:var(--erb)}.dopt b{display:block}.dopt span{font-size:13px;color:var(--tx2)}
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:40px">กำลังโหลด prototype…</p></div>
+<script>
+{
+// ===================== mock data =====================
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(20261216), pick=a=>a[Math.floor(R()*a.length)], chance=p=>R()<p;
+const PEOPLE=['Aom','Beam','Fah','Mint','Nok','Pond','Tan'], SPECIAL=['LONGTAIL','Pause'];
+const DAY=864e5, NOW=Date.now();
+function wpick(pairs){let r=R()*pairs.reduce((s,p)=>s+p[1],0);for(const [v,w] of pairs){if((r-=w)<=0)return v}return pairs[0][0]}
+const EN1=['Siam','Golden','Smart','Happy','Blue','Urban','Daily','Prime','Next','Sky','Star','Mega','Bright','Lucky','Fresh'],EN2=['Review','Media','Digital','Deal','Life','Travel','Tech','Money','Food','Beauty','Home','Play'];
+const TH1=['ช้อปคุ้ม','สายเที่ยว','กินดี','บ้านสวย','เงินดี','ดีลเด็ด','บิวตี้ทาวน์','ไอทีง่าย','แม่ลูกอ่อน','ท่องโลก'];
+const STH=['รีวิว','กิน','เที่ยว','ช้อป','แม่บ้าน','สายเที่ยว','เงินทอง','ดีลเด็ด','บิวตี้','ไอที','สุขภาพ','แต่งบ้าน'],STH2=['ทั่วไทย','รายวัน','เรื่องง่าย','ของดี','ไลฟ์','คลับ','TH','Hub','ชวนช้อป','บอกต่อ'];
+const INTS=['Social Network','Blog','Influencer','Other advertising network','Community','Affiliate network','Media Buyer','Media','Portal','Coupon','Cashback','Search Engine','Reward Point','Comparison','Forum'];
+const TRAFS=['Facebook page','Organic search','YouTube channel','Facebook Ads','Other social network','Paid search','Other organic traffic','Other advertising network','Affiliate network','Twitter','Instagram','Other paid traffic','Email marketing','Product & service review','Other discount information','Coupon'];
+const accounts=[]; for(let i=0;i<190;i++){const th=chance(.35); accounts.push({id:String(10000+i*7+Math.floor(R()*5)), name: th?`บริษัท ${pick(TH1)}${i%3?'':' ดิจิทัล'} จำกัด`:`${pick(EN1)} ${pick(EN2)} ${pick(['Co., Ltd.','Media','Group','Pte Ltd','Co., Ltd.'])}`, type:'Local Publisher'});}
+const SEED_SITES=[]; let sid=50100;
+for(let i=0;i<240;i++){
+  const st=wpick([['KOC',60],['SEO',12],['ADNW',8],['Paid',6],['Paid_Global',5],['Premium',4],['Cashback',3],['Bonus',2]]);
+  const ac=pick(accounts); if(st==='ADNW'||st==='Paid_Global') ac.type='Overseas Company';
+  sid+=1+Math.floor(R()*9);
+  let pic = st==='KOC'&&chance(.7)?['LONGTAIL']:[pick(PEOPLE)]; if(pic[0]!=='LONGTAIL'&&chance(.1)){const p2=pick(PEOPLE);if(p2!==pic[0])pic.push(p2)} if(chance(.03))pic=[]; if(chance(.02)&&pic.length===1&&pic[0]!=='LONGTAIL'){pic.push(pick(PEOPLE.filter(p=>p!==pic[0])));pic.push(pick(PEOPLE.filter(p=>!pic.includes(p))))}
+  const name = chance(.5)?`${pick(STH)}${pick(STH2)}`:`${pick(EN1)}${pick(EN2)}${chance(.3)?' TH':''}`;
+  SEED_SITES.push({account_id:ac.id,account_name:chance(.05)?'':ac.name,account_type:chance(.06)?'':null,site_id:String(sid),site_name:name,site_type:st,pic,
+    site_type_int:chance(.15)?'':(st==='ADNW'?'Media Buyer':st==='Cashback'?'Cashback':pick(INTS)), site_traffic:chance(.2)?'':(st==='ADNW'||st==='Paid'?pick(['Paid search','Facebook Ads','Other paid traffic']):pick(TRAFS.slice(0,7))),
+    updated:NOW-Math.floor(R()*20*DAY)});
+}
+SEED_SITES.forEach(r=>{ if(r.account_type===null){ r.account_type=accounts.find(a=>a.id===r.account_id).type } if(!r.account_name){} });
+const BRANDS=[['BankA','FIN-Web',['บัตรเครดิต Platinum','สินเชื่อส่วนบุคคล','บัตรกดเงินสด']],['KasiPay','FIN-App',['แอปโอนเงิน','กระเป๋าเงินดิจิทัล']],['QuickLoan','FIN-App',['แอปกู้เงิน']],['SafeDrive','FIN-Web',['ประกันรถยนต์','ประกันเดินทาง','ประกันสุขภาพ']],
+  ['ShopFast','EC-MP',['Marketplace','KOL Program','Seller Center']],['HomeMart','EC-RT',['ออนไลน์','แอป']],['GadgetZone','EC-RT',['Web','App']],['BeautyBox','EC-Brand',['Official']],['FoodNow','EC-RT',['เดลิเวอรี่']],
+  ['FlyEasy','TRVL',['ตั๋วเครื่องบิน','แพ็กเกจทัวร์']],['StayWell','TRVL',['โรงแรม','รีสอร์ท']],['EduMax','OTHER',['คอร์สออนไลน์']],['GameZone','OTHER',['เติมเกม']],['PetLove','EC-RT',['Pet Shop']],['CarePlus','FIN-Web',['ประกันชีวิต']]];
+const SEED_CAMPS=[]; let cn=1000;
+BRANDS.forEach(([b,t,ps])=>ps.forEach(p=>{cn+=1+Math.floor(R()*6); const owner={'FIN-Web':'Tan','FIN-App':'Nok','EC-MP':'Mint','EC-RT':'Aom','EC-Brand':'Nok','TRVL':'Beam','OTHER':'Pond'}[t];
+  SEED_CAMPS.push({campaign_number:String(cn),campaign_name:`${b} ${p}`,campaign_type:t,pic:chance(.12)?[owner,pick(PEOPLE.filter(x=>x!==owner))]:[owner],approve:chance(.1)?null:(t.startsWith('FIN')?Math.round(R()*40)/100:Math.round(R()*100)/100),updated:NOW-Math.floor(R()*20*DAY)})}));
+for(let i=0;i<8;i++){cn+=1+Math.floor(R()*4); SEED_CAMPS.push({campaign_number:String(cn),campaign_name:i<5?'':`New Brand ${i}`,campaign_type:i<2?'':pick(['EC-RT','FIN-Web','TRVL']),pic:i===2||i===3?['Pause']:(i<2?[]:[pick(PEOPLE)]),approve:i<6?null:0,updated:NOW-Math.floor(R()*5*DAY)})}
+SEED_CAMPS[9].approve=1.12;
+[...SEED_SITES,...SEED_CAMPS].forEach(r=>{r.updated_by=r.pic.find(p=>!SPECIAL.includes(p))||pick(PEOPLE)});
+
+// ===================== state =====================
+const S={
+  user:null, page:'home', auth:'login', reg:{email:'',pw:'',pw2:'',name:'',team:''}, loading:false,
+  sites:SEED_SITES, camps:SEED_CAMPS,
+  accounts:[{email:'mint@company.co.th',pw:'12345678',name:'Mint',team:'SP',last:NOW-26*36e5},{email:'aom@company.co.th',pw:'12345678',name:'Aom',team:'OPT',last:NOW-3*36e5},{email:'beam@company.co.th',pw:'12345678',name:'Beam',team:'OPT',last:NOW-5*36e5},
+    {email:'fah@company.co.th',pw:'12345678',name:'Fah',team:'SP',last:NOW-30*36e5},{email:'tan@company.co.th',pw:'12345678',name:'Tan',team:'OPT',last:NOW-4*DAY},{email:'nok@company.co.th',pw:'12345678',name:'Nok',team:'OPT',last:NOW-9*DAY},{email:'dev@company.co.th',pw:'12345678',name:'ทีม dev',team:'OPT',dev:true,last:NOW-20*36e5},{email:'pond@company.co.th',pw:'12345678',name:'Pond',team:'SP',last:NOW-2*DAY},
+    {email:'ploy@company.co.th',pw:'12345678',name:'Ploy',team:'SP',active:false,last:NOW-62*DAY}],
+  lang:'th', navOpen:false, batches:[],
+  teamPerm:{OPT:{site:true,camp:true},SP:{site:true,camp:true}}, people:[...PEOPLE], lookups:{}, meta:{}, recent:{}, log:[], batchNo:131,
+  ui:{site:{q:'',type:'',pic:'',int:'',traf:'',acct:'',blank:'',page:0,sel:new Set(),hide:new Set()},camp:{q:'',type:'',pic:'',blank:'',page:0,sel:new Set()},my:{ds:'',page:0},adminField:'site_type',imp:null,impTab:'new',logType:'',logWho:'',logSrc:'',logKey:''}
+};
+const H=l=>String(l).replace(/(^|[\s_])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+const FIELDS={account_type:{label:'Account_Type',th:'ประเภท account',ds:'site',base:['Local Publisher','Overseas Company'],inline:true},
+  site_type:{label:'site_type',th:'ประเภท site',ds:'site',base:['KOC','SEO','ADNW','Paid','Paid_Global','Premium','Cashback','Bonus'],inline:true},
+  site_type_int:{label:'Site Type INT',th:'หมวดของ site',ds:'site',base:INTS},site_traffic:{label:'Site Traffic',th:'แหล่ง traffic',ds:'site',base:TRAFS},
+  campaign_type:{label:'Campaigns_type',th:'ประเภท campaign',ds:'camp',base:['FIN-Web','FIN-App','EC-RT','EC-MP','EC-Brand','TRVL','OTHER']}};
+const ALIASES={campaign_type:{travel:'TRVL',other:'OTHER'}};
+for(const k in FIELDS){const set=new Set(FIELDS[k].base);(FIELDS[k].ds==='site'?S.sites:S.camps).forEach(r=>r[k]&&set.add(r[k]));S.lookups[k]=[...set];S.lookups[k].forEach(v=>S.meta[k+'|'+v]={by:'ค่าตั้งต้น'})}
+const DS={site:{name:'Site_ID_TH',key:'site_id',rows:()=>S.sites,
+    cols:[['account_id','account id'],['account_name','account Name'],['account_type','Account_Type'],['site_id','site_id'],['site_name','site_name'],['site_type','site_type'],['pic','PIC'],['site_type_int','Site Type INT'],['site_traffic','Site Traffic']],required:['account_id','site_id','site_name','site_type']},
+  camp:{name:'Campaign',key:'campaign_number',rows:()=>S.camps,cols:[['campaign_number','campaign_number'],['campaign_name','CampaignName'],['campaign_type','Campaigns_type'],['pic','PIC'],['approve','Average Approve Rate last 3 months']],required:['campaign_number']}};
+const LABEL={},THL={account_id:'รหัส account',account_name:'ชื่อ account',account_type:'ประเภท account',site_id:'รหัส site',site_name:'ชื่อ site',site_type:'ประเภท site',pic:'ผู้ดูแล',site_type_int:'หมวดของ site',site_traffic:'แหล่ง traffic',campaign_number:'รหัส campaign',campaign_name:'ชื่อ campaign',campaign_type:'ประเภท campaign',approve:'Approve rate 3 เดือน'};
+for(const d in DS)DS[d].cols.forEach(([k,l])=>LABEL[k]=H(l));for(const k in FIELDS)FIELDS[k].label=H(FIELDS[k].label);
+// seed history
+[['Fah','แก้ไข','site',0,'site_traffic','Facebook page',null,1.2],['Tan','แก้ไข','camp',9,'approve','98.0%','112.0%',3],['Aom','แก้หลายแถว','camp',null,'pic','Pause','Aom (4 แถว)',26],['Pond','เพิ่มแถว','site',5,'','','',28],['Nok','โปรไฟล์','-',null,'ทีม','SP','OPT',33]]
+ .forEach(([who,type,ds,idx,f,o,n,h])=>{const row=ds==='site'?S.sites[idx]:ds==='camp'?S.camps[idx]:null; S.log.push({ts:NOW-h*36e5,who,type,ds:ds==='-'?'-':DS[ds].name,key:row?row[DS[ds].key]:(f==='site_type'?'Site_Type':'-'),field:LABEL[f]||f,oldv:o,newv:n??(row?fmt(f,row[f]):''),src:type==='ค่าใน popup'?'Admin':'หน้าจอ'})});
+
+{const RS={site:['Site_Id "5{0}2a" ไม่ใช่ตัวเลข','Site_Id 5{0}31 ซ้ำกับแถว 18','แถวใหม่ต้องมี Site_Type','แถวใหม่ต้องมี Site_Name','ข้ามตามที่เลือกในส่วนค่าใหม่'],camp:['Approve Rate 8500 น่าจะลืมใส่ %','Campaign_Number "C-10{0}" ไม่ใช่ตัวเลข','ข้ามตามที่เลือกในส่วนค่าใหม่']};
+ [[127,'site','Site_ID_TH_cleanup.xlsx','Beam',13*24,1250,0,1180,70,0,4,0,0,'xlsx'],[128,'camp','campaign_pic_update.xlsx','Aom',9*24,20,0,18,2,0,0,0,0,'xlsx'],[129,'site','KOC_new_sites.csv','Mint',6*24,38,35,0,0,3,2,1,0,'Windows-874'],
+  [130,'camp','Campaign_approve_Nov.csv','Tan',4*24,52,0,47,3,2,0,0,1,'UTF-8'],[131,'site','Site_update_15-12.xlsx','Fah',46,420,12,388,15,5,1,2,0,'xlsx']]
+ .forEach(([no,ds,file,who,h,rows,add,upd,same,skip,newv,fixed,removed,enc],j)=>{const errors=Array.from({length:skip},(_,i)=>({line:12+i*37+j,key:ds==='site'?String(50300+i*41):String(1100+i*3),reason:RS[ds][(i+j)%RS[ds].length].replace('{0}',i)}));
+  S.batches.unshift({no,ds,file,who,ts:NOW-h*36e5,rows,add,upd,same,skip,newv,fixed,removed,cells:Math.round(upd*1.4),enc,errors});
+  S.log.push({ts:NOW-h*36e5,who,type:'Import',ds:DS[ds].name,key:'#'+no,field:file,oldv:'',newv:`เพิ่ม ${add} · แก้ ${upd} · ข้าม ${skip}`,src:'ไฟล์'})});
+ S.sites.slice(20,24).forEach((r,i)=>S.log.push({ts:NOW-46*36e5,who:'Fah',type:'แก้ไข',ds:'Site_ID_TH',key:r.site_id,field:'Site Traffic',oldv:i%2?'Organic search':'',newv:r.site_traffic||'Facebook page',src:'Import #131'}));
+ S.log.push({ts:NOW-50*36e5,who:'Beam',type:'ผู้ใช้',ds:'-',key:'ploy@company.co.th',field:'สถานะ',oldv:'ใช้งาน',newv:'ปิดใช้งาน',src:'Admin'});
+ S.sites.filter(r=>r.pic.includes('Mint')&&r.site_traffic).slice(0,3).forEach((r,i)=>S.log.push({ts:NOW-(20+i*31)*36e5,who:'Mint',type:'แก้ไข',ds:'Site_ID_TH',key:r.site_id,field:'Site Traffic',oldv:'',newv:r.site_traffic,src:'หน้าจอ'}));
+ S.log.forEach(l=>{if(l.src==='Admin')l.src='ทีม dev'});S.log.sort((a,b)=>b.ts-a.ts);}
+
+// ===================== helpers =====================
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=v=>String(v??'').replace(/ /g,' ').replace(/\t/g,' ').replace(/\s+/g,' ').trim();
+const norm=v=>clean(v).toLowerCase().replace(/[\s_\-.]/g,'');
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function similar(v,list){const n=norm(v);if(!n)return null;for(const x of list)if(norm(x)===n)return{v:x,exact:true};let best=null,bd=99;for(const x of list){const d=lev(n,norm(x));if(d<bd){bd=d;best=x}}return bd<=Math.max(1,Math.floor(n.length/5))?{v:best,exact:false}:null}
+const allPeople=()=>[...new Set([...S.people,...S.accounts.filter(a=>!a.dev).map(a=>a.name).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
+const pct=v=>v==null?'':(v*100).toFixed(1)+'%';
+function fmt(k,v){return k==='pic'?(v||[]).join(' / '):k==='approve'?pct(v):(v??'')}
+const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function fullDate(ts){const d=new Date(ts);return `${d.getDate()} ${TH_M[d.getMonth()]} ${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+function relDate(ts){const d=new Date(ts),t=new Date(),y=new Date(t-DAY),hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;if(d.toDateString()===t.toDateString())return'วันนี้ '+hm;if(d.toDateString()===y.toDateString())return'เมื่อวาน '+hm;return `${d.getDate()} ${TH_M[d.getMonth()]} ${d.getFullYear()}`}
+const dateSpan=ts=>`<span title="${fullDate(ts)}">${relDate(ts)}</span>`;
+function addLog(type,ds,key,field,oldv,newv,src){S.log.unshift({ts:Date.now(),who:S.user?.name||'-',type,ds,key,field,oldv,newv,src})}
+function toast(m){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+const L=(th,en)=>S.lang==='en'?en:th;
+function touch(r){r.updated=Date.now();r.updated_by=S.user.name}
+const canEdit=ds=>!!S.user&&(S.user.dev||S.teamPerm[S.user.team][ds]!==false);
+const isBlank=(r,k)=>k==='pic'?!r.pic.length:(r[k]==null||r[k]==='');
+function picTags(ps,max=2){if(!ps.length)return'';const sh=ps.slice(0,max).map(p=>`<span class="tag ${SPECIAL.includes(p)?'sp':'b'}">${esc(p)}</span>`).join('');return `<span class="pics" title="${esc(ps.join(', '))}">${sh}${ps.length>max?`<span class="tag">+${ps.length-max}</span>`:''}</span>`}
+function usage(k){const c={};if(k==='pic'){[...S.sites,...S.camps].forEach(r=>r.pic.forEach(n=>c[n]=(c[n]||0)+1));return c}(FIELDS[k].ds==='site'?S.sites:S.camps).forEach(r=>{if(r[k])c[r[k]]=(c[r[k]]||0)+1});return c}
+function pushRecent(k,v){const a=S.recent[k]||[];S.recent[k]=[v,...a.filter(x=>x!==v)].slice(0,3)}
+
+// ===================== root =====================
+function render(){
+  closePop();
+  const r=$('#root');
+  if(!S.user){r.innerHTML=S.auth==='login'?loginView():S.auth==='reg1'?reg1View():profileView();return}
+  if(S.editProfile){r.innerHTML=profileView();return}
+  const nav=[['home',L('หน้าแรก','Home')],['site','Site_ID_TH'],['camp','Campaign'],['import','Import'],['log',L('ประวัติการเปลี่ยนแปลง','Change history')]],nav2=[['adminValues',L('ค่าใน popup','Picker values')],['adminUsers',L('ผู้ใช้และทีม','Users & teams')]];
+  r.innerHTML=`<div class="app"><aside class="side ${S.navOpen?'open':''}"><div class="brand"><div class="logo">SC</div><div><b>Site & Campaign</b><small>ข้อมูลกลาง · TH</small></div></div>
+  <nav class="nav">${nav.map(([k,l,n])=>`<button class="${S.page===k?'on':''}" data-go="${k}">${l}${n?`<span class="bd">${n}</span>`:''}</button>`).join('')}${S.user.dev?`<div class="sec">เครื่องมือทีม dev</div>${nav2.map(([k,l])=>`<button class="${S.page===k?'on':''}" data-go="${k}">${l}</button>`).join('')}`:''}</nav>
+  <div class="me"><div class="av">${esc(S.user.name[0])}</div><div><b>${esc(S.user.name)}</b><br><span>${S.user.dev?'ทีม dev · ดูแลระบบ':'ทีม '+S.user.team}</span></div><button data-act="editProfile">${L('โปรไฟล์','Profile')}</button><button data-act="logout" style="margin-left:8px">${L('ออก','Log out')}</button></div></aside>
+  <main class="main" id="main"><div class="topbar"><button data-act="nav" aria-label="เมนู">☰</button><b>Site & Campaign</b></div>${pageView()}</main></div>`;
+}
+function go(p,keep){S.navOpen=false;if(!['home','site','camp','import','log'].concat(S.user&&S.user.dev?['adminValues','adminUsers']:[]).includes(p))p='home';if(p==='import'&&S.ui.imp&&S.ui.imp.step===4)S.ui.imp={ds:S.ui.imp.ds,step:1};S.page=p;closeDrawer();if(p==='site'||p==='camp'){S.loading=true;setTimeout(()=>{S.loading=false;if(S.page===p)render()},350)}render();window.scrollTo(0,0)}
+function pageView(){return{home:homeView,site:()=>tableView('site'),camp:()=>tableView('camp'),import:importView,log:logView,adminValues:adminValuesView,adminUsers:adminUsersView}[S.page]()}
+
+// ===================== auth =====================
+function loginView(){return `<div class="auth"><form class="abox" id="loginForm"><div class="logo">SC</div><h1>เข้าสู่ระบบ</h1><p class="t2">ระบบข้อมูล Site & Campaign สำหรับทีม OPT และ SP</p>
+  <button type="button" class="gbtn" data-act="google"><b>G</b> เข้าสู่ระบบด้วย Google</button><div class="or">หรือ</div>
+  <div class="fld"><label class="lab" for="le">Email บริษัท</label><input class="inp" id="le" type="email" value="mint@company.co.th" autocomplete="username"></div>
+  <div class="fld"><label class="lab" for="lp" style="display:flex">รหัสผ่าน<a class="lnk" style="margin-left:auto;font-size:13px" data-act="forgot">ลืมรหัสผ่าน?</a></label><input class="inp" id="lp" type="password" value="12345678" autocomplete="current-password"><div class="err" id="lerr"></div></div>
+  <button class="btn p big" type="submit">เข้าสู่ระบบ</button><p class="t2" style="text-align:center;margin:18px 0 0">ยังไม่มีบัญชี? <a class="lnk" data-act="toReg">สมัครสมาชิก</a></p>
+  <div class="demo">บัญชีทดลอง กดเพื่อกรอกให้ · รหัสผ่าน 12345678 · ข้อมูลทั้งหมดเป็น mock<div class="toolbar" style="margin:8px 0 0">${[['mint','Mint · SP'],['aom','Aom · OPT'],['beam','Beam · OPT'],['dev','ทีม dev'],['ploy','Ploy · ถูกปิดบัญชี']].map(([e,l])=>`<button type="button" class="chip" style="height:30px" data-demo="${e}@company.co.th">${l}</button>`).join('')}</div></div></form></div>`}
+function steps2(a){return `<div class="st2"><span class="${a>0?'done':'on'}"><i>${a>0?'✓':'1'}</i>สร้างบัญชี</span><div class="ln"></div><span class="${a===1?'on':''}" style="${a===1?'':'color:var(--mu)'}"><i>2</i>ตั้งชื่อและทีม</span></div>`}
+function reg1View(){const g=S.reg;return `<div class="auth"><form class="abox" id="regForm">${steps2(0)}<h1>สร้างบัญชี</h1><p class="t2">ใช้ email หรือบัญชี Google ก็ได้</p>
+  <button type="button" class="gbtn" data-act="google"><b>G</b> สมัครด้วย Google</button><div class="or">หรือ</div>
+  <div class="fld"><label class="lab" for="re">Email บริษัท <i>*</i></label><input class="inp" id="re" type="email" value="${esc(g.email)}" placeholder="name@company.co.th"></div>
+  <div class="two"><div class="fld"><label class="lab" for="rp">รหัสผ่าน <i>*</i></label><input class="inp" id="rp" type="password" value="${esc(g.pw)}"><div class="t2" style="font-size:12px;margin-top:5px">อย่างน้อย 8 ตัวอักษร</div></div>
+  <div class="fld"><label class="lab" for="rp2">ยืนยันรหัสผ่าน <i>*</i></label><input class="inp" id="rp2" type="password" value="${esc(g.pw2)}"></div></div><div class="err" id="rerr"></div>
+  <button class="btn p big" type="submit">ถัดไป: ตั้งชื่อและทีม</button><p class="t2" style="text-align:center;margin:18px 0 0">มีบัญชีแล้ว? <a class="lnk" data-act="toLogin">เข้าสู่ระบบ</a></p></form></div>`}
+function profileView(){const g=S.reg,ppl=allPeople(),typed=g.name&&!ppl.includes(g.name),sim=typed?similar(g.name,[...ppl,...SPECIAL]):null;
+  return `<div class="auth"><div class="abox" style="width:560px">${S.editProfile?'':steps2(1)}<h1>${S.editProfile?'แก้ไขโปรไฟล์':'ตั้งชื่อและทีม'}</h1><p class="t2">ชื่อนี้จะใช้เป็น PIC ตอนบันทึกข้อมูล</p>
+  <div class="fld"><label class="lab">ชื่อที่ใช้เป็น PIC <i>*</i></label><div class="t2" style="font-size:13px;margin:-2px 0 8px">ถ้ามีชื่อคุณอยู่แล้ว เลือกชื่อเดิม ข้อมูลเก่าจะนับเป็นคนเดียวกัน</div>
+  <div class="toolbar">${ppl.map(n=>`<button type="button" class="chip ${g.name===n?'on':''}" data-pname="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+  <input class="inp" id="pn" placeholder="หรือพิมพ์ชื่อใหม่" value="${typed?esc(g.name):''}">
+  ${sim?`<div class="note w" style="margin-top:8px">ชื่อนี้คล้าย <b>${esc(sim.v)}</b> ที่มีอยู่แล้ว ใช่คนเดียวกันไหม · <a class="lnk" data-pname="${esc(sim.v)}">ใช้ ${esc(sim.v)}</a></div>`:''}</div>
+  <div class="fld"><label class="lab">ทีม <i>*</i></label><div class="teams">${['OPT','SP'].map(t=>`<button type="button" class="team ${g.team===t?'on':''}" data-team="${t}"><b>${t}</b><span>ทีม ${t}</span></button>`).join('')}</div>
+  <div class="t2" style="font-size:13px;margin-top:8px">เปลี่ยนทีมทีหลังได้ในโปรไฟล์ และทุกการเปลี่ยนถูกบันทึกไว้</div></div>
+  <button class="btn p big" ${g.name&&g.team?'':'disabled'} data-act="saveProfile">${S.editProfile?'บันทึก':'เริ่มใช้งาน'}</button>${S.editProfile?`<p style="text-align:center;margin:14px 0 0"><a class="lnk" data-act="cancelProfile">ยกเลิก</a></p>`:''}</div></div>`}
+function doLogin(){const e=clean($('#le').value).toLowerCase(),p=$('#lp').value,a=S.accounts.find(x=>x.email===e);if(!a||a.pw!==p){$('#lerr').textContent='email หรือรหัสผ่านไม่ถูกต้อง';return}if(a.active===false){$('#lerr').textContent='บัญชีนี้ถูกปิดใช้งาน ติดต่อทีมที่ดูแลระบบ';return}a.last=Date.now();S.user=a;S.page='home';render()}
+function doReg1(){const e=clean($('#re').value).toLowerCase(),p=$('#rp').value,p2=$('#rp2').value;S.reg.email=e;S.reg.pw=p;S.reg.pw2=p2;const er=$('#rerr');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return er.textContent='กรอก email ให้ถูกต้อง';if(S.accounts.some(a=>a.email===e))return er.textContent='email นี้มีบัญชีอยู่แล้ว';if(p.length<8)return er.textContent='รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร';if(p!==p2)return er.textContent='รหัสผ่านไม่ตรงกัน';
+  S.reg.name='';S.reg.team='';S.auth='profile';render()}
+function googleFlow(){modal(`<div class="mh"><h3>เลือกบัญชี Google (จำลอง)</h3><p>ใน prototype นี้ไม่ได้เชื่อม Google จริง</p></div><div class="mb">${['mint@company.co.th','new.user@company.co.th','somchai.p@gmail.com'].map(e=>`<button class="radio" style="width:100%;background:#fff" data-gacc="${e}"><b>${e}</b><span>${S.accounts.some(a=>a.email===e)?'มีบัญชีแล้ว':'ยังไม่มีบัญชี'}</span></button>`).join('')}</div><div class="mf"><button class="btn" data-act="closeModal">ยกเลิก</button></div>`)}
+function saveProfile(){const g=S.reg;if(S.editProfile){const u=S.user;if(u.name!==g.name||u.team!==g.team)addLog('โปรไฟล์','-',u.email,'ชื่อ/ทีม',`${u.name} · ${u.team}`,`${g.name} · ${g.team}`,'หน้าจอ');u.name=g.name;u.team=g.team;S.editProfile=false;render();return}
+  const a={email:g.email,pw:g.pw||'google',name:g.name,team:g.team};S.accounts.push(a);if(!S.people.includes(g.name)&&!PEOPLE.includes(g.name))S.people.push(g.name);S.user=a;addLog('โปรไฟล์','-',a.email,'สมัครสมาชิก','',`${a.name} · ทีม ${a.team}`,'หน้าจอ');S.page='home';render();toast('สมัครสมาชิกเรียบร้อย')}
+
+// ===================== home =====================
+function homeView(){
+  const AS=S.sites.filter(r=>!r.off),AC=S.camps.filter(r=>!r.off);const inc=new Set();AS.forEach(r=>['site_traffic','site_type_int','account_type','account_name','pic'].some(k=>isBlank(r,k))&&inc.add('s'+r.site_id));AC.forEach(r=>['campaign_name','approve','campaign_type','pic'].some(k=>isBlank(r,k))&&inc.add('c'+r.campaign_number));
+  const q=[['site','site_traffic'],['site','site_type_int'],['site','account_type'],['site','account_name'],['site','pic'],['camp','campaign_name'],['camp','approve'],['camp','campaign_type'],['camp','pic']].map(([ds,k])=>{const rows=DS[ds].rows().filter(r=>!r.off);return{ds,k,n:rows.filter(r=>isBlank(r,k)).length,tot:rows.length}}).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+  const week=S.log.filter(l=>l.ts>NOW-7*DAY);
+  return `<div class="ph"><div><h1>${L('สวัสดี','Hello')} ${esc(S.user.name)}</h1><p>${L('ทีม','Team')} ${S.user.team} · ${L('ข้อมูลตัวอย่าง (mock)','mock data')}</p></div><div class="sp"></div><button class="btn p" data-go="import">⇪ Import ไฟล์</button></div>
+  
+  <div class="kpis"><div class="card kpi"><div class="l">Site_ID_TH</div><div class="v">${AS.length.toLocaleString()}</div><div class="s">${new Set(AS.map(r=>r.account_id)).size} account</div></div>
+  <div class="card kpi"><div class="l">Campaign</div><div class="v">${AC.length}</div><div class="s">${new Set(AC.map(r=>r.campaign_type).filter(Boolean)).size} ประเภท</div></div>
+  <div class="card kpi"><div class="l">เปลี่ยนแปลงใน 7 วัน</div><div class="v">${week.length}</div><div class="s">จาก ${new Set(week.map(l=>l.who)).size} คน</div></div>
+  <div class="card kpi"><div class="l">แถวที่ยังไม่ครบ</div><div class="v" style="color:var(--wa)">${inc.size}</div><div class="s">ใน Site_ID_TH และ Campaign</div></div></div>
+  <div class="grid2"><div class="card"><div class="ch"><h3>ข้อมูลที่ยังไม่ครบ</h3><div class="sp"></div><span class="t2" style="font-size:13px">ความยาวแถบ = % ของแถวทั้งหมด</span></div>
+  ${q.map(x=>`<div class="qrow"><span class="tag ${x.ds==='site'?'b':'pu'}">${DS[x.ds].name}</span><span>${x.k==='approve'?'Approve rate':LABEL[x.k]}</span><span class="n">${x.n}</span><span class="bar"><i style="width:${x.n/x.tot*100}%"></i></span><span class="t2">${Math.round(x.n/x.tot*100)||'<1'}%</span><button class="lnk" data-blank="${x.ds}|${x.k}">กรอกต่อ ›</button></div>`).join('')}</div>
+  <div class="card"><div class="ch"><h3>เปลี่ยนแปลงล่าสุด</h3><div class="sp"></div><button class="lnk" data-go="log">ดูทั้งหมด ›</button></div>
+  ${S.log.slice(0,6).map(l=>`<div style="display:flex;gap:12px;padding:10px 20px;border-top:1px solid var(--bd)"><div class="av" style="width:30px;height:30px;font-size:12px">${esc(l.who[0])}</div><div style="flex:1"><b>${esc(l.who)}</b> <span class="tag ${l.type==='ค่าใน popup'?'pu':''}" style="height:20px">${esc(l.type)}</span><div class="t2" style="font-size:13px">${esc(l.key)} · ${esc(l.field)} ${l.newv?'→ '+esc(l.newv):''}</div></div><span class="t2" style="font-size:13px">${dateSpan(l.ts)}</span></div>`).join('')}</div></div>`;
+}
+
+// ===================== tables =====================
+function filtered(ds){
+  const d=DS[ds],u=S.ui[ds],typeKey=ds==='site'?'site_type':'campaign_type';let rows=d.rows(),notFound=[];
+  if(u.q){const ids=u.q.split(/[\s,]+/).map(clean).filter(Boolean);const set=new Set(ids);rows=rows.filter(r=>set.has(String(r[d.key])));notFound=ids.filter(i=>!rows.some(r=>String(r[d.key])===i))}
+  if(!u.q&&!u.showOff)rows=rows.filter(r=>!r.off);
+  if(u.type)rows=rows.filter(r=>(r[typeKey]||'(ว่าง)')===u.type);
+  if(u.pic)rows=rows.filter(r=>u.pic==='(ว่าง)'?!r.pic.length:r.pic.includes(u.pic));
+  if(ds==='site'){if(u.acct)rows=rows.filter(r=>(r.account_type||'(ว่าง)')===u.acct);if(u.int)rows=rows.filter(r=>(r.site_type_int||'(ว่าง)')===u.int);if(u.traf)rows=rows.filter(r=>(r.site_traffic||'(ว่าง)')===u.traf)}
+  if(u.blank==='any')rows=rows.filter(r=>(ds==='site'?['site_traffic','site_type_int','account_type','account_name','pic']:['campaign_name','approve','campaign_type','pic']).some(k=>isBlank(r,k)));
+  else if(u.blank)rows=rows.filter(r=>isBlank(r,u.blank));
+  return{rows,notFound};
+}
+function tableView(ds){
+  const d=DS[ds],u=S.ui[ds],typeKey=ds==='site'?'site_type':'campaign_type',{rows,notFound}=filtered(ds);
+  const act=d.rows().filter(r=>!r.off),nOff=d.rows().length-act.length,counts={};act.forEach(r=>{const t=r[typeKey]||'(ว่าง)';counts[t]=(counts[t]||0)+1});
+  const per=25,pages=Math.max(1,Math.ceil(rows.length/per));u.page=Math.min(u.page,pages-1);const view=rows.slice(u.page*per,(u.page+1)*per);
+  const ce=canEdit(ds),opt=(list,cur)=>list.map(v=>`<option ${v===cur?'selected':''}>${esc(v)}</option>`).join('');
+  const blankBtn=(k,key)=>ce?`<button class="tag w" data-quick="${ds}|${esc(key)}|${k}" title="กดเพื่อเลือกค่า">ว่าง</button>`:'<span class="tag w">ว่าง</span>';
+  const SC=SITE_COLS.filter(c=>!u.hide||!u.hide.has(c.k));
+  const head=ds==='site'?SC.map(c=>c.h):['Campaign_Number','CampaignName','Campaigns_Type','PIC','Approve Rate 3 เดือน','แก้ล่าสุด','แก้โดย'];
+  const cell=(r,k)=>r[k]?`<span class="trunc" style="display:inline-block;max-width:150px;vertical-align:middle" title="${esc(r[k])}">${esc(r[k])}</span>`:blankBtn(k,r[d.key]);
+  let body;
+  if(S.loading) body=Array.from({length:8},()=>`<tr class="skel">${head.concat(['']).map(()=>`<td><span style="width:${40+Math.random()*50}%"></span></td>`).join('')}</tr>`).join('');
+  else body=view.map(r=>{const key=r[d.key],sel=u.sel.has(key),cur=ED&&ED.orig===r;
+    const c=ds==='site'?SC.map(col=>siteCell(r,col.k,key,blankBtn,cell)).join('')
+      :`<td class="b6">${esc(r.campaign_number)}</td><td>${r.campaign_name?`<span class="trunc" style="display:inline-block;max-width:300px;vertical-align:middle" title="${esc(r.campaign_name)}">${esc(r.campaign_name)}</span>`:blankBtn('campaign_name',key)}</td><td>${r.campaign_type?`<span class="tag">${esc(r.campaign_type)}</span>`:blankBtn('campaign_type',key)}</td><td>${picTags(r.pic)||blankBtn('pic',key)}</td><td>${r.approve==null?'<span class="t2">ยังไม่มีข้อมูล</span>':`<span style="display:inline-flex;align-items:center;gap:8px"><span class="bar" style="width:64px;display:inline-block"><i style="width:${Math.min(r.approve,1)*100}%;background:${r.approve>1?'var(--wa)':'var(--pr)'}"></i></span><span style="${r.approve>1?'color:var(--wa);font-weight:600':''}">${pct(r.approve)}${r.approve>1?' ⚠':''}</span></span>`}</td><td class="t2" style="white-space:nowrap">${dateSpan(r.updated)}</td><td>${byCell(r)}</td>`;
+    return `<tr class="${cur?'cur':sel?'sel':''}${r.off?' off':''}" data-row="${ds}|${esc(key)}"><td data-stop="1" class="${ds==='site'?'stk':''}"><input type="checkbox" ${sel?'checked':''} data-sel="${ds}|${esc(key)}" aria-label="เลือก ${esc(key)}"></td>${c}</tr>`}).join('');
+  const allSel=view.length&&view.every(r=>u.sel.has(r[d.key]));
+  const emptyQ=!S.loading&&!rows.length;
+  const empty=emptyQ?`<div class="empty"><div class="ic">⌕</div><div class="b6" style="font-size:16px">${u.q&&notFound.length?`ไม่พบ ${LABEL[d.key]} ${esc(notFound.join(', '))}`:'ไม่พบข้อมูลตามตัวกรองนี้'}</div><p class="t2">${u.q?'ตรวจตัวเลขอีกครั้ง หรือเพิ่มเป็นรายการใหม่':'ลองล้างตัวกรอง'}</p><button class="btn" data-act="clearFilters">ล้างการค้นหาและตัวกรอง</button> ${ce&&u.q&&notFound.length===1?`<button class="btn p" data-newid="${ds}|${esc(notFound[0])}">+ เพิ่ม ${d.name} ${esc(notFound[0])}</button>`:''}</div>`:'';
+  const picList=['(ว่าง)',...allPeople(),...SPECIAL];
+  return `<div class="ph"><div><h1>${d.name}</h1><p>${act.length.toLocaleString()} แถว${ds==='site'?` · ${new Set(act.map(r=>r.account_id)).size} account`:''}${nOff?` · ปิดใช้งาน ${nOff}`:''} · ข้อมูลตัวอย่าง (mock)</p></div><div class="sp"></div>
+  <button class="btn" data-export="${ds}">⇩ Export</button><button class="btn" data-impds="${ds}">⇪ Import</button>${ce?`<button class="btn p" data-new="${ds}">+ เพิ่ม ${ds==='site'?'Site':'Campaign'}</button>`:''}</div>
+  <div class="toolbar">${['',...Object.keys(counts).sort((a,b)=>counts[b]-counts[a])].map(t=>`<button class="chip ${u.type===t?'on':''} ${t==='(ว่าง)'?'warn':''}" data-type="${ds}|${esc(t)}">${t||'ทั้งหมด'}<small>${t?counts[t]:act.length}</small></button>`).join('')}</div>
+  <div class="toolbar"><form class="search" data-search="${ds}"><span class="mu">⌕</span><input name="q" placeholder="ค้นหา ${LABEL[d.key]} · วางหลาย ID ได้" value="${esc(u.q)}" aria-label="ค้นหา ${LABEL[d.key]}">${u.q?'<button type="button" class="ib x" style="width:24px;height:24px;font-size:16px" data-act="clearQ" aria-label="ล้าง">×</button>':''}</form>
+  <select class="sel" data-filter="${ds}|pic"><option value="">PIC: ทั้งหมด</option>${opt(picList,u.pic)}</select>
+  ${ds==='site'?`<select class="sel" data-filter="site|acct"><option value="">Account_Type: ทั้งหมด</option>${opt(['(ว่าง)',...S.lookups.account_type],u.acct)}</select><select class="sel" data-filter="site|int"><option value="">Site Type INT: ทั้งหมด</option>${opt(['(ว่าง)',...S.lookups.site_type_int],u.int)}</select><select class="sel" data-filter="site|traf"><option value="">Site Traffic: ทั้งหมด</option>${opt(['(ว่าง)',...S.lookups.site_traffic],u.traf)}</select>`:''}
+  <label class="tog"><input type="checkbox" data-blankany="${ds}" ${u.blank==='any'?'checked':''}> เฉพาะที่ยังไม่ครบ</label>${nOff?`<label class="tog"><input type="checkbox" data-showoff="${ds}" ${u.showOff?'checked':''}> แสดงแถวที่ปิดใช้งาน (${nOff})</label>`:''}
+  ${u.blank&&u.blank!=='any'?`<span class="tag w" style="height:30px">กรอง: ${LABEL[u.blank]} ว่าง <button class="ib x" style="width:20px;height:20px;font-size:14px;color:var(--wa)" data-act="clearBlank" aria-label="ล้างตัวกรอง">×</button></span>`:''}
+  <div style="flex:1"></div><span class="t2">พบ ${rows.length.toLocaleString()} แถว</span>${ds==='site'?`<button class="btn sm" data-act="cols">คอลัมน์ ${SC.length}/${SITE_COLS.length} ▾</button>`:''}</div>
+  <div class="card tw">${emptyQ?empty:`<table style="${ds==='site'?'min-width:'+(260+SC.length*150)+'px':''}"><thead><tr><th class="${ds==='site'?'stk':''}"><input type="checkbox" ${allSel?'checked':''} data-selpage="${ds}" aria-label="เลือกทั้งหน้า"></th>${head.map((h,i)=>`<th class="${ds==='site'&&i===0?'stk stk2':''}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
+  <div class="pager"><span>แสดง ${rows.length?u.page*per+1:0}–${Math.min((u.page+1)*per,rows.length)} จาก ${rows.length.toLocaleString()} · ชี้ข้อความที่ถูกตัดเพื่อดูเต็ม</span><div class="sp"></div><button class="btn sm" ${u.page?'':'disabled'} data-pg="${ds}|-1">‹ ก่อนหน้า</button><button class="btn sm" ${u.page<pages-1?'':'disabled'} data-pg="${ds}|1">ถัดไป ›</button></div>`}</div>
+  ${u.sel.size&&ce?bulkBar(ds):''}`;
+}
+const SITE_COLS=[{k:'site_id',h:'Site_Id'},{k:'account_id',h:'Account Id'},{k:'account_name',h:'Account Name'},{k:'account_type',h:'Account_Type'},{k:'site_name',h:'Site_Name'},{k:'site_type',h:'Site_Type'},{k:'pic',h:'PIC'},{k:'site_type_int',h:'Site Type INT'},{k:'site_traffic',h:'Site Traffic'},{k:'updated',h:'แก้ล่าสุด'},{k:'updated_by',h:'แก้โดย'}];
+function siteCell(r,k,key,blankBtn,cell){const tr=(v,w,t)=>`<span class="trunc" style="display:inline-block;max-width:${w}px;vertical-align:middle" title="${esc(t||v)}">${esc(v)}</span>`;
+  if(k==='site_id')return `<td class="b6 stk stk2">${esc(r.site_id)}</td>`;
+  if(k==='account_id')return `<td class="t2">${esc(r.account_id)}</td>`;
+  if(k==='account_name')return `<td>${r.account_name?tr(r.account_name,200,`${r.account_name} (${S.sites.filter(s=>s.account_id===r.account_id).length} site)`):blankBtn('account_name',key)}</td>`;
+  if(k==='account_type')return `<td>${r.account_type?esc(r.account_type):blankBtn('account_type',key)}</td>`;
+  if(k==='site_name')return `<td>${tr(r.site_name,170)}</td>`;
+  if(k==='site_type')return `<td><span class="tag">${esc(r.site_type)}</span></td>`;
+  if(k==='pic')return `<td>${picTags(r.pic)||blankBtn('pic',key)}</td>`;
+  if(k==='updated')return `<td class="t2" style="white-space:nowrap">${dateSpan(r.updated)}</td>`;
+  if(k==='updated_by')return `<td>${byCell(r)}</td>`;
+  return `<td>${cell(r,k)}</td>`}
+const byCell=r=>r.updated_by?`<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><span class="av" style="width:22px;height:22px;font-size:11px">${esc(r.updated_by[0])}</span>${esc(r.updated_by)}</span>`:'<span class="mu">-</span>';
+function colsModal(){const u=S.ui.site;modal(`<div class="mh"><h3>คอลัมน์ที่แสดง</h3><p>เลือกเฉพาะคอลัมน์ที่คุณใช้ · Site_Id แสดงเสมอ</p></div><div class="mb">${SITE_COLS.map(c=>`<label class="radio ${u.hide.has(c.k)?'':'on'}" style="margin-bottom:6px"><input type="checkbox" data-col="${c.k}" ${u.hide.has(c.k)?'':'checked'} ${c.k==='site_id'?'disabled':''}> <b>${c.h}</b><span>${THL[c.k]||''}</span></label>`).join('')}</div><div class="mf"><button class="btn" data-act="colsAll">แสดงทั้งหมด</button><button class="btn p" data-act="closeModal">เสร็จ</button></div>`)}
+function bulkBar(ds){const d=DS[ds],sel=S.ui[ds].sel,rows=d.rows().filter(r=>sel.has(String(r[d.key]))),nOff=rows.filter(r=>r.off).length,nOn=rows.length-nOff;
+  const f=ds==='site'?['site_type','site_type_int','site_traffic','pic']:['pic','campaign_type'];
+  return `<div class="bulk" role="toolbar" aria-label="แก้หลายแถว"><span class="cnt"><i>${sel.size}</i>${ds==='site'?'site':'campaign'} ที่เลือก</span><span class="sep"></span>
+  ${nOn?f.map(k=>`<button data-bulk="${ds}|${k}" title="เปลี่ยน ${k==='pic'?'PIC':FIELDS[k].label} ของแถวที่เลือก">${k==='pic'?'PIC':FIELDS[k].label} <span class="cv">▾</span></button>`).join(''):''}
+  ${nOn&&f.length?'<span class="sep"></span>':''}${nOff?`<button class="re" data-reonsel="${ds}">↺ เปิดใช้งาน${nOn?` (${nOff})`:''}</button>`:''}${nOn?`<button class="dg" data-delsel="${ds}">ลบ / ปิดใช้งาน${nOff?` (${nOn})`:''}</button>`:''}
+  <button class="cl" data-act="clearSel" data-ds="${ds}" aria-label="ยกเลิกการเลือก" title="ยกเลิกการเลือก">×</button></div>`}
+function bulkEdit(ds,k,btn){const d=DS[ds],keys=[...S.ui[ds].sel],rows=d.rows().filter(r=>keys.includes(r[d.key]));
+  openPop(btn,{field:k,multi:k==='pic',cur:k==='pic'?[]:'',title:`${k==='pic'?'PIC':FIELDS[k].label} · ${rows.length} แถว`,applyLabel:n=>`ใช้กับ ${rows.length} แถว`,above:true,onPick:val=>{let n=0;rows.forEach(r=>{const o=fmt(k,r[k]);if(o!==fmt(k,val)){addLog('แก้หลายแถว',d.name,r[d.key],LABEL[k],o,fmt(k,val),'หน้าจอ');r[k]=k==='pic'?[...val]:val;touch(r);n++}});S.ui[ds].sel.clear();render();toast(`เปลี่ยน ${n} จาก ${rows.length} แถว`)}})}
+
+// quick edit from blank pill
+function quickEdit(ds,key,k,el){const d=DS[ds],r=d.rows().find(x=>String(x[d.key])===key);
+  if(k==='account_name'||k==='campaign_name'||k==='approve'){openEdit(ds,key);return}
+  openPop(el,{field:k,multi:k==='pic',cur:k==='pic'?[]:'',title:`${k==='pic'?'PIC':FIELDS[k].label} · ${key}`,hint:'Enter บันทึกทันที',onPick:val=>{
+    const apply=(pic)=>{const o=fmt(k,r[k]);r[k]=k==='pic'?[...val]:val;addLog('แก้ไข',d.name,key,LABEL[k],o,fmt(k,r[k]),'หน้าจอ');if(k==='account_type'){const others=S.sites.filter(s=>s.account_id===r.account_id&&s!==r);others.forEach(s=>s.account_type=val);if(others.length)setTimeout(()=>toast(`ใช้กับทุก site ของ account ${r.account_id} (${others.length+1} site)`),50)}if(pic&&fmt('pic',pic)!==fmt('pic',r.pic)){addLog('แก้ไข',d.name,key,'PIC',fmt('pic',r.pic),fmt('pic',pic),'หน้าจอ');r.pic=pic}touch(r);render();toast(`บันทึก ${key} แล้ว`)};
+    if(k!=='pic'&&!r.pic.includes(S.user.name))picPrompt(r.pic,pic=>apply(pic),()=>{});else apply(null)}})}
+
+// ===================== drawer =====================
+let ED=null;
+function openEdit(ds,key,prefill,opts){const d=DS[ds],r=key?d.rows().find(x=>String(x[d.key])===String(key)):null;
+  const blank=ds==='site'?{account_id:'',account_name:'',account_type:'',site_id:prefill||'',site_name:'',site_type:'',pic:[S.user.name],site_type_int:'',site_traffic:''}:{campaign_number:prefill||'',campaign_name:'',campaign_type:'',pic:[S.user.name],approve:null};
+  ED={ds,isNew:!r,orig:r,data:r?{...r,pic:[...r.pic]}:blank,ro:!canEdit(ds),opts};drawer();if(S.page===ds){const tr=document.querySelector(`[data-row="${ds}|${CSS.escape(String(key))}"],[data-my="${ds}|${CSS.escape(String(key))}"]`);document.querySelectorAll('tbody tr.cur').forEach(t=>t.classList.remove('cur'));tr&&tr.classList.add('cur')}}
+function navList(){if(ED.opts&&ED.opts.list)return ED.opts.list();const {rows}=filtered(ED.ds);return rows}
+function drawer(){
+  document.querySelectorAll('.drawer,.scrim').forEach(e=>e.remove());
+  const {ds,data:x,orig,isNew,ro}=ED,d=DS[ds],chg=k=>orig&&fmt(k,orig[k])!==fmt(k,x[k]);
+  const was=k=>chg(k)?`<div class="was">เดิม: ${esc(fmt(k,orig[k])||'(ว่าง)')}</div>`:'';
+  const lab=(k,req)=>`<label class="lab">${THL[k]}${req?' <i>*</i>':''}<code>${LABEL[k]}</code></label>`;
+  const txt=(k,req,lock)=>`<div class="fld">${lab(k,req)}<input class="inp ${chg(k)?'chg':''}" data-ed="${k}" ${ro||lock?'disabled':''} value="${esc(x[k]??'')}" placeholder="${req?'':'ยังไม่ได้กรอก'}">${was(k)}${k===d.key&&!isNew&&chg(k)?'<div class="t2" style="font-size:12px;margin-top:4px">เปลี่ยน ID: ประวัติและ PIC ย้ายตามไปด้วย</div>':''}</div>`;
+  const segs=(k,req)=>{const vals=k==='account_type'?[...S.lookups[k],'ไม่ระบุ']:S.lookups[k];return `<div class="fld">${lab(k,req)}<div class="segs">${vals.map(v=>{const val=v==='ไม่ระบุ'?'':v;return `<button type="button" class="seg ${(x[k]||'')===val?'on':''}" ${ro?'disabled':''} data-seg="${k}|${esc(val)}">${esc(v)}</button>`}).join('')}${ro?'':`<button type="button" class="seg add" data-segadd="${k}" aria-label="เพิ่มค่าใหม่">+</button>`}</div>${was(k)}</div>`};
+  const pk=(k,req)=>`<div class="fld">${lab(k,req)}<button type="button" class="pick ${chg(k)?'chg':''}" ${ro?'disabled':''} data-pk="${k}">${x[k]?esc(x[k]):'<span class="tag w">ว่าง</span>'}</button>${was(k)}</div>`;
+  const picf=`<div class="fld">${lab('pic')}<button type="button" class="pick ${chg('pic')?'chg':''}" ${ro?'disabled':''} data-pk="pic">${x.pic.length?x.pic.map(p=>`<span class="tag ${SPECIAL.includes(p)?'sp':'b'}">${esc(p)}</span>`).join(''):'<span class="tag w">ว่าง</span>'}</button>${was('pic')}</div>`;
+  let body;
+  if(ds==='site'){const nAcc=orig?S.sites.filter(s=>s.account_id===orig.account_id).length:0;
+    body=`<h4>ข้อมูล Site</h4><div class="two">${txt('site_id',true)}${txt('site_name',true)}</div>${segs('site_type',true)}${picf}<div class="two">${pk('site_type_int')}${pk('site_traffic')}</div>
+    <h4 style="margin-top:22px;padding-top:18px;border-top:1px solid var(--bd)">Account ${esc(x.account_id||'')}</h4>${isNew?txt('account_id',true):''}${txt('account_name')}${segs('account_type')}${nAcc>1?`<div class="note b">ℹ แก้ข้อมูล account มีผลกับทุก site ของ account นี้ (${nAcc} site)</div>`:''}`}
+  else body=`<h4>ข้อมูล Campaign</h4><div class="two">${txt('campaign_number',true)}${pk('campaign_type')}</div>${txt('campaign_name')}${picf}
+    <div class="fld">${lab('approve')}<input class="inp ${chg('approve')?'chg':''}" data-ed="approve" ${ro?'disabled':''} value="${x.approve==null?'':+(x.approve*100).toFixed(2)}" placeholder="ว่าง = ยังไม่มีข้อมูล" inputmode="decimal"><div class="t2" style="font-size:12px;margin-top:5px">ใส่เป็น % เช่น 85 หมายถึง 85%</div><div id="arw">${x.approve>1?'<div class="note w" style="margin-top:8px">⚠ เกิน 100% บันทึกได้ แต่ตรวจอีกครั้ง</div>':''}</div>${was('approve')}</div>`;
+  const list=isNew?[]:navList(),i=list.indexOf(orig),incl=ED.opts&&ED.opts.label?'· '+ED.opts.label:S.ui[ds].blank?'ที่กรองไว้':'';
+  const last=orig?S.log.find(l=>l.ds===d.name&&String(l.key)===String(orig[d.key])):null;
+  const n=countChanges();
+  document.body.insertAdjacentHTML('beforeend',`<div class="scrim" data-act="closeDrawer"></div><aside class="drawer" role="dialog" aria-label="แก้ไข ${d.name}"><div class="dh"><div><small>${isNew?'เพิ่ม':'แก้ไข'} ${d.name}${i>=0?` · แถว ${i+1} จาก ${list.length} ${incl}`:''}</small><h2>${isNew?'รายการใหม่':esc(orig[d.key]+' · '+(orig.site_name||orig.campaign_name||'(ยังไม่มีชื่อ)'))}</h2></div>
+  <div class="nv">${isNew?'':`<button class="ib" data-nav="-1" ${i>0?'':'disabled'} aria-label="แถวก่อนหน้า">‹</button><button class="ib" data-nav="1" ${i>=0&&i<list.length-1?'':'disabled'} aria-label="แถวถัดไป">›</button>`}<button class="ib x" data-act="closeDrawer" aria-label="ปิด">×</button></div></div>
+  <div class="db">${ro?`<div class="note g">🔒 ทีม ${S.user.team} ดูได้อย่างเดียวสำหรับ ${d.name}</div>`:''}${offNote()}${body}<p class="t2" style="font-size:13px;margin-top:18px">🕘 ${last?`แก้ล่าสุด ${fullDate(last.ts)} โดย ${esc(last.who)}`:orig?`แก้ล่าสุด ${fullDate(orig.updated)}${orig.updated_by?' โดย '+esc(orig.updated_by):''}`:'ยังไม่ได้บันทึก'}</p>${orig?recHist(d,orig[d.key]):''}</div>
+  <div class="df">${!isNew&&!ro?`<button class="btn dg" data-delrow="${ds}|${esc(orig[d.key])}">ลบ / ปิดใช้งาน</button>`:''}<span class="t2" style="font-size:13px;color:${n?'var(--pr)':''};font-weight:${n?600:400}">${n?`เปลี่ยน ${n} ช่อง`:''}</span><div class="sp"></div>${ro?`<button class="btn" data-act="closeDrawer">ปิด</button>`:isNew?'<button class="btn p" data-save="0">เพิ่มรายการ</button>':`<button class="btn" data-save="0">บันทึก</button><button class="btn p" data-save="1" ${i>=0&&i<list.length-1?'':'disabled'}>บันทึกแล้วไปแถวถัดไป</button>`}</div></aside>`);
+}
+function offNote(){const o=ED&&ED.orig;if(!o||!o.off)return '';return `<div class="note w">แถวนี้ปิดใช้งานอยู่ · ไม่แสดงในตารางและไม่อยู่ในไฟล์ export${o.offReason?' · เหตุผล: '+esc(o.offReason):''} <button class="btn sm" style="margin-left:8px" data-reon="${ED.ds}|${esc(o[DS[ED.ds].key])}">เปิดใช้งานอีกครั้ง</button></div>`}
+function delModal(ds,keys){const d=DS[ds],rows=d.rows().filter(r=>keys.includes(String(r[d.key]))),one=rows.length===1,want=one?String(rows[0][d.key]):String(rows.length);let mode='off';
+  const draw=()=>{modal(`<div class="mh"><h3>${one?`ลบหรือปิดใช้งาน ${LABEL[d.key]} ${esc(want)}`:`ลบหรือปิดใช้งาน ${rows.length} แถว`}</h3><p>${one?esc(rows[0].site_name||rows[0].campaign_name||''):rows.slice(0,6).map(r=>esc(r[d.key])).join(', ')+(rows.length>6?' …':'')}</p></div><div class="mb">
+  <label class="dopt ${mode==='off'?'on':''}"><input type="radio" name="dm" value="off" ${mode==='off'?'checked':''} hidden><b>ปิดใช้งาน (เก็บไว้)</b><span>ไม่แสดงในตารางและไม่อยู่ในไฟล์ export · เปิดคืนได้ทุกเมื่อ</span></label>
+  <label class="dopt del ${mode==='del'?'on':''}"><input type="radio" name="dm" value="del" ${mode==='del'?'checked':''} hidden><b>ลบถาวร</b><span>ลบออกจากระบบ · ข้อมูลทั้งแถวเก็บไว้ในประวัติ กู้คืนได้จากหน้าประวัติ</span></label>
+  <div class="fld" style="margin-top:14px"><label class="lab">เหตุผล</label><input class="inp" id="dreason" placeholder="เช่น เพิ่มซ้ำ, ID พิมพ์ผิด, เลิกใช้แล้ว"></div>
+  ${mode==='del'?`<div class="fld"><label class="lab">พิมพ์ ${one?LABEL[d.key]+' '+esc(want):'จำนวนแถว '+want} เพื่อยืนยัน</label><input class="inp" id="dconf" autocomplete="off"></div>`:''}</div>
+  <div class="mf"><button class="btn" data-act="closeModal">ยกเลิก</button><button class="btn ${mode==='del'?'d':'p'}" id="dok">${mode==='del'?'ลบถาวร':'ปิดใช้งาน'}</button></div>`);
+    const m=$('.modal');m.querySelectorAll('input[name=dm]').forEach(i=>i.onchange=()=>{const r=$('#dreason').value;mode=i.value;draw();$('#dreason').value=r});
+    $('#dok').onclick=()=>{const why=clean($('#dreason').value);if(mode==='del'&&clean($('#dconf').value)!==want)return toast('พิมพ์ยืนยันไม่ตรง');
+      rows.forEach(r=>{const key=r[d.key];if(mode==='off'){r.off=true;r.offReason=why;touch(r);addLog('ปิดใช้งาน',d.name,key,'',why?'':'',why||'-','หน้าจอ')}
+        else{const L2=d.rows();L2.splice(L2.indexOf(r),1);S.log.unshift({ts:Date.now(),who:S.user.name,type:'ลบแถว',ds:d.name,key,field:'',oldv:r.site_name||r.campaign_name||'',newv:why||'-',src:'หน้าจอ',snap:{ds,row:JSON.parse(JSON.stringify(r))}})}});
+      S.ui[ds].sel.clear();closeModal();closeDrawer();render();toast(mode==='off'?`ปิดใช้งาน ${rows.length} แถวแล้ว`:`ลบ ${rows.length} แถวแล้ว · กู้คืนได้จากหน้าประวัติ`)}};draw()}
+function restoreRow(i){const l=S.log[i],d=DS[l.snap.ds],key=l.snap.row[d.key];if(d.rows().some(r=>String(r[d.key])===String(key)))return toast(`${LABEL[d.key]} ${key} มีอยู่ในระบบแล้ว กู้คืนไม่ได้`);
+  const r=JSON.parse(JSON.stringify(l.snap.row));touch(r);d.rows().unshift(r);l.restored=true;addLog('กู้คืนแถว',d.name,key,'','',r.site_name||r.campaign_name||'','หน้าจอ');render();toast(`กู้คืน ${key} แล้ว`)}
+function recHist(d,key){const h=S.log.filter(l=>l.ds===d.name&&String(l.key)===String(key));
+  return `<div class="rh"><b style="font-size:14px">ประวัติของรายการนี้</b> <span class="t2">(${h.length})</span>${h.length?h.slice(0,5).map(l=>`<div class="rhi"><span class="t2" title="${fullDate(l.ts)}">${relDate(l.ts)}</span><span><b>${esc(l.who)}</b> · ${esc(l.field||l.type)} ${l.oldv?`<span class="strike">${esc(l.oldv)}</span> → `:''}<span class="new">${esc(l.newv)}</span> <span class="mu" style="font-size:12px">${esc(l.src)}</span></span></div>`).join('')+(h.length>5?`<div style="margin-top:6px"><a class="lnk" data-logkey="${esc(d.name+'|'+key)}">ดูทั้งหมด ${h.length} รายการ ›</a></div>`:''):'<div class="t2" style="font-size:13px;margin-top:6px">ยังไม่มีการแก้ในระบบนี้</div>'}</div>`}
+function countChanges(){if(!ED||!ED.orig)return 0;return DS[ED.ds].cols.filter(([k])=>fmt(k,ED.orig[k])!==fmt(k,ED.data[k])).length}
+function closeDrawer(){ED=null;document.querySelectorAll('.drawer,.scrim').forEach(e=>e.remove());document.querySelectorAll('.cur').forEach(t=>t.classList.remove('cur'))}
+function trySave(next){
+  const {ds,data:x,orig,isNew}=ED,d=DS[ds];for(const [k] of d.cols)if(typeof x[k]==='string')x[k]=clean(x[k]);
+  for(const k of d.required)if(!x[k])return toast(`กรอก ${THL[k]} (${LABEL[k]}) ก่อน`);
+  if(!/^\d+$/.test(x[d.key]))return toast(`${LABEL[d.key]} ต้องเป็นตัวเลข`);if(ds==='site'&&!/^\d+$/.test(x.account_id))return toast('account id ต้องเป็นตัวเลข');
+  if(isNew&&d.rows().some(r=>String(r[d.key])===x[d.key]))return toast(`${LABEL[d.key]} ${x[d.key]} มีอยู่แล้ว`);
+  if(!isNew&&String(orig[d.key])!==x[d.key]){if(d.rows().some(r=>r!==orig&&String(r[d.key])===x[d.key]))return toast(`${LABEL[d.key]} ${x[d.key]} มีอยู่แล้ว ถ้าเป็นแถวซ้ำ ให้ลบแถวใดแถวหนึ่ง`);
+    if(!ED.idOk)return idModal(next)}
+  if(!isNew&&!countChanges()){if(next)return gotoRow(1);return toast('ไม่มีอะไรเปลี่ยน')}
+  if(!x.pic.includes(S.user.name))return picPrompt(x.pic,pic=>{ED.data.pic=pic;doSave(next)},()=>{});
+  doSave(next);
+}
+function idModal(next){const {ds,data:x,orig}=ED,d=DS[ds];
+  modal(`<div class="mh"><h3>เปลี่ยน ${LABEL[d.key]}</h3><p><span class="strike">${esc(orig[d.key])}</span> → <b style="font-size:18px">${esc(x[d.key])}</b></p></div><div class="mb"><ul style="margin:0;padding-left:20px;line-height:1.9"><li>ประวัติและ PIC ย้ายตามไปที่ ID ใหม่</li><li>ไฟล์ import ที่ยังใช้ ID เดิมจะไม่ผ่าน ระบบจะบอกว่า ID นี้ถูกเปลี่ยนแล้ว</li><li>dashboard ที่อ้าง ID เดิมต้องแก้ตาม</li></ul></div><div class="mf"><button class="btn" data-act="closeModal">ยกเลิก</button><button class="btn p" id="idok">เปลี่ยน ID</button></div>`);
+  $('#idok').onclick=()=>{closeModal();ED.idOk=true;trySave(next)}}
+function doSave(next){
+  const {ds,data:x,orig,isNew}=ED,d=DS[ds];
+  if(isNew){const r={...x,pic:[...x.pic],updated:Date.now(),updated_by:S.user.name};d.rows().unshift(r);addLog('เพิ่มแถว',d.name,r[d.key],'','',r.site_name||r.campaign_name||'','หน้าจอ');toast('เพิ่มรายการแล้ว');closeDrawer();render();return}
+  const oldKey=String(orig[d.key]),newKey=String(x[d.key]);let n=0;
+  if(oldKey!==newKey){S.log.forEach(l=>{if(l.ds===d.name&&String(l.key)===oldKey)l.key=newKey});addLog('เปลี่ยน ID',d.name,newKey,LABEL[d.key],oldKey,newKey,'หน้าจอ');n++}
+  for(const [k] of d.cols)if(k!==d.key&&fmt(k,orig[k])!==fmt(k,x[k])){addLog('แก้ไข',d.name,newKey,LABEL[k],fmt(k,orig[k]),fmt(k,x[k]),'หน้าจอ');n++}
+  if(ds==='site'&&(orig.account_name!==x.account_name||orig.account_type!==x.account_type))S.sites.filter(s=>s.account_id===orig.account_id&&s!==orig).forEach(s=>{s.account_name=x.account_name;s.account_type=x.account_type});
+  const list=navList(),i=list.indexOf(orig),opts=ED.opts;Object.assign(orig,{...x,pic:[...x.pic],updated:Date.now(),updated_by:S.user.name});toast(`บันทึก ${n} ช่อง`);
+  if(next&&i>=0&&i<list.length-1){const nx=list[i+1];render();openEdit(ds,nx[d.key],null,opts)}else{closeDrawer();render()}
+}
+function gotoRow(dir){const list=navList(),i=list.indexOf(ED.orig),nx=list[i+dir];if(nx)openEdit(ED.ds,nx[DS[ED.ds].key],null,ED.opts)}
+function picPrompt(cur,onDone){const me=S.user.name;let choice='add';
+  const opts=[['add',`เพิ่ม ${me} เข้าไปด้วย`,[...cur,me]],['replace',`แทนที่ด้วย ${me}`,[me]],['keep','คงเดิม',[...cur]]];
+  modal(`<div class="mh"><h3>บันทึกในชื่อ ${esc(me)}</h3><p>คุณยังไม่อยู่ใน PIC ของรายการนี้ จะทำอย่างไร</p></div><div class="mb"><p style="margin:4px 0 12px"><span class="t2 b6" style="font-size:13px">PIC ตอนนี้</span> ${cur.length?cur.map(p=>`<span class="tag ${SPECIAL.includes(p)?'sp':'b'}">${esc(p)}</span>`).join(' '):'<span class="tag w">ว่าง</span>'}</p>
+  ${opts.map(([v,l,res],i)=>`<label class="radio ${i?'':'on'}"><input type="radio" name="pp" value="${v}" ${i?'':'checked'}> <b>${esc(l)}</b><span>→ ${esc(res.join(', ')||'ว่าง')}</span></label>`).join('')}</div>
+  <div class="mf"><a class="lnk" style="margin-right:auto" data-act="ppOther">เลือกคนอื่น</a><button class="btn" data-act="closeModal">กลับไปแก้</button><button class="btn p" data-act="ppOk">✓ บันทึก</button></div>`);
+  const m=$('.modal');m.addEventListener('change',e=>{choice=e.target.value;m.querySelectorAll('.radio').forEach(r=>r.classList.toggle('on',r.querySelector('input').checked))});
+  m.querySelector('[data-act=ppOk]').onclick=()=>{closeModal();onDone(opts.find(o=>o[0]===choice)[2])};
+  m.querySelector('[data-act=ppOther]').onclick=()=>{closeModal();const tgt=document.querySelector('[data-pk=pic]')||document.body;openPop(tgt,{field:'pic',multi:true,cur:[...cur],title:'เลือก PIC',onPick:v=>onDone(v)})};
+}
+
+// ===================== popover picker =====================
+let POP=null;
+function openPop(anchor,o){closePop();POP={...o,q:'',hi:0,cur:o.multi?[...o.cur]:o.cur};
+  const el=document.createElement('div');el.className='pop';el.setAttribute('role','dialog');el.innerHTML=`<div style="padding:10px 12px 0;font-weight:600;font-size:13px">${esc(o.title||(o.field==='pic'?'PIC · เลือกได้หลายคน':FIELDS[o.field].label))}</div><div class="ps"><span class="mu">⌕</span><input placeholder="${o.addOnly?'พิมพ์ค่าใหม่':'พิมพ์เพื่อค้นหา'}" aria-label="ค้นหา"></div><div class="pl"></div><div class="pf"></div>`;
+  document.body.appendChild(el);POP.el=el;const r=anchor.getBoundingClientRect(),w=320;let left=Math.min(r.right-w,window.innerWidth-w-12);left=Math.max(12,Math.max(left,r.left<window.innerWidth-w-12?r.left:left));
+  el.style.left=left+'px';if(o.above){el.style.bottom=(window.innerHeight-r.top+8)+'px'}else{const top=r.bottom+6;el.style.top=Math.min(top,window.innerHeight-440)+'px'}
+  const inp=el.querySelector('input');inp.addEventListener('input',()=>{POP.q=inp.value;POP.hi=0;popList()});inp.addEventListener('keydown',popKey);popList();setTimeout(()=>inp.focus(),0);
+}
+function popItems(){const p=POP,multi=p.multi,list=multi?[...allPeople(),...SPECIAL]:S.lookups[p.field],use=usage(p.field),q=clean(p.q),ql=q.toLowerCase();
+  const items=[];if(p.addOnly){if(q){const sim=similar(q,list);if(sim)items.push({type:'val',v:sim.v,label:sim.exact?`มี "${sim.v}" อยู่แล้ว · ใช้ค่านี้`:`หมายถึง "${sim.v}" ใช่ไหม`});if(!sim||!sim.exact)items.push({type:'add',v:q})}return{items,groups:{}}}
+  const shown=list.filter(v=>!q||v.toLowerCase().includes(ql)).sort((a,b)=>(use[b]||0)-(use[a]||0));
+  const rec=!q?(S.recent[p.field]||[]).filter(v=>list.includes(v)):[];
+  shown.forEach(v=>items.push({type:'val',v,n:use[v]||0}));
+  if(q&&!list.some(v=>norm(v)===norm(q))){const sim=similar(q,list);if(sim&&!shown.includes(sim.v))items.unshift({type:'val',v:sim.v,label:`หมายถึง "${sim.v}" ใช่ไหม`});items.push({type:'add',v:q})}
+  return{items,rec};
+}
+function popList(){const p=POP;if(!p)return;const {items,rec}=popItems();p.items=items;if(p.hi>=items.length)p.hi=Math.max(0,items.length-1);
+  const on=v=>p.multi?p.cur.includes(v):p.cur===v;
+  p.el.querySelector('.pl').innerHTML=`${rec&&rec.length?`<div class="grp">ใช้ล่าสุด</div><div class="rec">${rec.map(v=>`<button data-pv="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:''}
+  ${!p.addOnly?`<div class="grp">${p.q?`ผลการค้นหา "${esc(p.q)}"`:'ทั้งหมด'}</div>`:''}
+  ${items.map((it,i)=>it.type==='add'?`<button class="it add ${i===p.hi?'hi':''}" data-pi="${i}">＋ เพิ่ม "${esc(it.v)}" เป็นค่าใหม่<small>Enter</small></button>`:`<button class="it ${i===p.hi?'hi':''}" data-pi="${i}">${p.multi?`<input type="checkbox" tabindex="-1" ${on(it.v)?'checked':''}>`:''}${it.label?esc(it.label):SPECIAL.includes(it.v)?`<span class="tag sp">${esc(it.v)}</span> <span class="t2" style="font-size:12px">ชื่อพิเศษ</span>`:esc(it.v)}${it.n!=null?`<small>${it.n.toLocaleString()}</small>`:''}</button>`).join('')||'<div class="t2" style="padding:8px">ไม่พบค่าที่ตรงกัน</div>'}`;
+  p.el.querySelector('.pf').innerHTML=`<span>↑↓ เลือก · Enter ${p.multi?'ติ๊ก':p.hint||'ยืนยัน'} · Esc ปิด</span>${p.multi?`<button class="btn p sm" data-act="popApply">${p.applyLabel?p.applyLabel(p.cur.length):`ใช้ ${p.cur.length} คน`}</button>`:''}`;
+  const h=p.el.querySelector('.it.hi');h&&h.scrollIntoView({block:'nearest'});
+}
+function popChoose(i){const p=POP,it=p.items[i];if(!it)return;let v=it.v;
+  if(it.type==='add'){if(p.multi){if(!S.people.includes(v))S.people.push(v);addLog('ค่าใน popup','-','PIC','เพิ่มชื่อ','',v,'หน้าจอ')}else{S.lookups[p.field].push(v);S.meta[p.field+'|'+v]={by:S.user.name,ts:Date.now()};addLog('ค่าใน popup','-',FIELDS[p.field].label,'เพิ่มค่า','',v,'หน้าจอ')}toast(`เพิ่ม "${v}" แล้ว`)}
+  if(p.multi){p.cur.includes(v)?p.cur=p.cur.filter(x=>x!==v):p.cur.push(v);p.q='';p.el.querySelector('input').value='';popList();return}
+  pushRecent(p.field,v);const cb=p.onPick;closePop();cb(v)}
+function popKey(e){const p=POP;if(e.key==='ArrowDown'){p.hi=Math.min(p.hi+1,p.items.length-1);popList();e.preventDefault()}else if(e.key==='ArrowUp'){p.hi=Math.max(p.hi-1,0);popList();e.preventDefault()}else if(e.key==='Enter'){e.preventDefault();popChoose(p.hi)}else if(e.key==='Escape')closePop()}
+function closePop(){if(POP){POP.el.remove();POP=null}}
+
+// ===================== modal =====================
+function modal(html,cls){closeModal();document.body.insertAdjacentHTML('beforeend',`<div class="modal-bg"><div class="modal ${cls||''}" role="dialog">${html}</div></div>`)}
+function closeModal(){document.querySelectorAll('.modal-bg').forEach(e=>e.remove())}
+
+// ===================== import =====================
+const HA=k=>norm(k).replace(/s$/,'');
+function importView(){
+  const im=S.ui.imp||(S.ui.imp={ds:'site',step:1}),st=im.step;
+  const itabs=`<div class="toolbar"><button class="chip ${S.ui.impTab==='new'?'on':''}" data-imptab="new">Import ใหม่</button><button class="chip ${S.ui.impTab==='hist'?'on':''}" data-imptab="hist">ประวัติ Import<small>${S.batches.length}</small></button></div>`;
+  if(S.ui.impTab==='hist')return `<div class="ph"><div><h1>${L('ประวัติ Import','Import history')}</h1><p>ทุกไฟล์ที่ import · ใครทำ ได้ผลอย่างไร แถวไหนถูกข้ามเพราะอะไร</p></div></div>${itabs}${histView()}`;
+  const steps=`<div class="card steps">${['เลือกชุดข้อมูล','อัปโหลดไฟล์','ตรวจและ preview','เสร็จ'].map((n,i)=>`<div class="step ${i+1<st?'done':i+1===st?'on':''}"><i>${i+1<st?'✓':i+1}</i>${n}</div>${i<3?'<div class="ln"></div>':''}`).join('')}</div>`;
+  let body='';
+  if(st<=2)body=`<div class="card" style="padding:20px"><div class="fld"><label class="lab">ชุดข้อมูล</label><div class="teams" style="max-width:560px">${['site','camp'].map(k=>`<button class="team ${im.ds===k?'on':''}" data-impds="${k}"><b>${DS[k].name}</b><span>key: ${DS[k].key}</span></button>`).join('')}</div></div>
+    ${canEdit(im.ds)?'':`<div class="note e">ทีม ${S.user.team} ยังไม่มีสิทธิ์แก้ ${DS[im.ds].name}</div>`}
+    <div class="drop" id="drop"><b style="font-size:16px;color:var(--tx)">ลากไฟล์ CSV หรือ XLSX มาวาง</b><p>หรือ <label class="btn g" style="display:inline-flex;cursor:pointer">เลือกไฟล์<input type="file" accept=".csv,.xlsx,.xls" hidden id="fileIn"></label></p>
+    <p class="t2" style="font-size:13px">หัวคอลัมน์เขียนต่างกันได้ เช่น "account id" กับ "Account_ID" · ไม่ต้องมีครบทุกคอลัมน์ แต่ต้องมี ${LABEL[DS[im.ds].key]}</p><button class="btn" data-act="sample">ไม่มีไฟล์? ลองไฟล์ตัวอย่างที่มีปัญหาปนอยู่</button></div>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--bd);display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:280px"><b>หัวคอลัมน์ที่ระบบรู้จัก</b> <span class="t2" style="font-size:13px">สีน้ำเงิน = ต้องมีเมื่อเพิ่มแถวใหม่</span><div class="hcols">${DS[im.ds].cols.map(([k,l])=>`<code class="${DS[im.ds].required.includes(k)?'rq':''}">${esc(H(l))}</code>`).join('')}</div><div class="t2" style="font-size:13px">แก้แถวเดิม: มีแค่ ${LABEL[DS[im.ds].key]} กับคอลัมน์ที่จะแก้ก็พอ</div></div>
+    <div style="display:flex;gap:8px"><button class="btn" data-act="tpl">⇩ ดาวน์โหลด template</button><button class="btn g" data-act="tplCopy">คัดลอกหัวคอลัมน์</button></div></div></div>`;
+  else if(st===3)body=previewView(im);
+  else body=`<div class="card" style="padding:28px"><h3>Import #${im.result.no} เสร็จแล้ว</h3><p class="t2">${esc(im.file)} · เพิ่ม ${im.result.add} · แก้ ${im.result.upd} · ข้าม ${im.result.skip} · ค่าใหม่ ${im.result.newv}</p><button class="btn p" data-go="${im.ds}">ไปที่ตาราง ${DS[im.ds].name}</button> <button class="btn" data-batch="${im.result.no}">ดูรายละเอียดล็อตนี้</button> <button class="btn" data-act="impAgain">Import ไฟล์อื่น</button></div>`;
+  return `<div class="ph"><div><h1>${L('Import ข้อมูล','Import data')}</h1><p>ระบบจัดรูปแบบข้อมูลให้ก่อน ยังไม่มีอะไรถูกบันทึกจนกว่าจะกดยืนยัน</p></div></div>${itabs}${steps}${body}`;
+}
+function parseCsv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f||row.length){row.push(f);rows.push(row)}const h=rows.shift()||[];return rows.filter(r=>r.some(x=>x!=='')).map(r=>Object.fromEntries(h.map((k,i)=>[k.replace(/^﻿/,''),r[i]??''])))}
+function loadXlsx(){return new Promise((res,rej)=>{if(window.XLSX)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(new Error('โหลดตัวอ่าน xlsx ไม่ได้'));document.head.appendChild(s)})}
+function readFile(f){if(!f)return;const im=S.ui.imp;if(!canEdit(im.ds))return toast('ไม่มีสิทธิ์แก้ชุดนี้');const rd=new FileReader();
+  rd.onload=async e=>{try{let rows;if(/\.csv$/i.test(f.name)){let t=new TextDecoder('utf-8').decode(e.target.result);im.enc='UTF-8';if(t.includes(String.fromCharCode(0xFFFD))){t=new TextDecoder('windows-874').decode(e.target.result);im.enc='Windows-874'}rows=parseCsv(t)}
+    else{await loadXlsx();const wb=XLSX.read(e.target.result,{type:'array'});im.enc='xlsx';rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false})}runEtl(f.name,rows)}catch(err){toast('อ่านไฟล์ไม่ได้: '+err.message)}};rd.readAsArrayBuffer(f)}
+function sampleFile(){const im=S.ui.imp;if(!canEdit(im.ds))return toast('ไม่มีสิทธิ์แก้ชุดนี้');im.enc='ตัวอย่าง';
+  if(im.ds==='site'){const a=S.sites;runEtl('Site_update_sample.xlsx',[{'Site_ID':a[0].site_id+'.0','PIC':'fah / tan','site traffic':'facebook Page'},{'Site_ID':a[1].site_id,'PIC':'beam'},{'Site_ID':a[2].site_id,'Site Traffic':'Tiktok'},{'Site_ID':a[3].site_id,'site_type':'KOL'},
+    {'Site_ID':'99001','account id':'99001','account Name':' New Partner Co., Ltd. ','site_name':'NewPartner Blog','site_type':'SEO','PIC':'Ice','Account_Type':'Local Publisher'},{'Site_ID':a[5].site_id,'site_type':a[5].site_type},{'Site_ID':'abc12','site_name':'ไม่มี id'},{'Site_ID':a[1].site_id,'PIC':'Beam'},{'Site_ID':a[6].site_id,'Site Type INT':'Comparison'}])}
+  else{const a=S.camps;runEtl('Campaign_approve_sample.csv',[{'campaign_number':a[1].campaign_number,'Average Approve Rate last 3 months':'91%'},{'campaign_number':a[2].campaign_number,'Campaigns_type':'travel'},{'campaign_number':'1199','CampaignName':'\tNew Travel Brand ','Campaigns_type':'TRAVEL','PIC':'beam'},{'campaign_number':a[4].campaign_number,'Campaigns_type':'EC-Social'},{'campaign_number':a[5].campaign_number,'Average Approve Rate last 3 months':'85'},{'campaign_number':a[6].campaign_number,'PIC':'Mint & Aom'}])}}
+function runEtl(file,raw){const im=S.ui.imp,d=DS[im.ds],known=Object.fromEntries(d.cols.map(([k,l])=>[HA(l),k]));known[HA('approve rate')]='approve';
+  const hdrs=[...new Set(raw.flatMap(r=>Object.keys(r)))],colmap={},unknown=[];hdrs.forEach(h=>{const k=known[HA(h)];k?colmap[h]=k:unknown.push(h)});
+  if(!Object.values(colmap).includes(d.key))return toast(`ไม่พบคอลัมน์ ${LABEL[d.key]} ในไฟล์`);
+  im.src=raw.map((r,i)=>{const v={};for(const h in colmap){const x=String(r[h]??'');if(x!==''||!(colmap[h] in v))v[colmap[h]]=x}return{line:i+2,v}});
+  Object.assign(im,{file,unknown,mapped:Object.keys(colmap).length,removed:new Set(),fixed:new Set(),newVals:[],step:3,tab:'upd'});etl(im);render()}
+function etl(im){const d=DS[im.ds],prev=Object.fromEntries((im.newVals||[]).map(n=>[n.field+'|'+n.val,n.choice]));const out=[],seen={},nv={};
+  im.src.forEach(s=>{if(im.removed.has(s.line))return;const row={line:s.line,err:[],warn:[],alias:[],v:{},fixed:im.fixed.has(s.line)};
+    for(const k in s.v){let v=clean(s.v[k]);if(v==='')continue;
+      if(k===d.key||k==='account_id'){v=v.replace(/\.0+$/,'');if(!/^\d+$/.test(v)){row.err.push(`${LABEL[k]} "${v}" ไม่ใช่ตัวเลข`);continue}}
+      if(k==='approve'){let n=parseFloat(v.replace('%',''));if(isNaN(n)){row.err.push(`Approve rate "${v}" ไม่ใช่ตัวเลข`);continue}if(v.includes('%'))n/=100;if(n>10)row.warn.push(`${pct(n)} เกิน 100% มาก ลืมใส่ % หรือเปล่า`);else if(n>1)row.warn.push(`${pct(n)} เกิน 100%`);v=n}
+      if(k==='pic'){v=[...new Set(v.split(/\s*[\/,&]\s*/).filter(Boolean).map(p=>{const m=similar(p,[...allPeople(),...SPECIAL]);if(m&&m.exact){if(m.v!==p)row.alias.push(`${p} → ${m.v}`);return m.v}const key='pic|'+p;nv[key]=nv[key]||{field:'pic',val:p,sug:m?.v||'',rows:[],choice:''};nv[key].rows.push(row.line);return p}))]}
+      if(FIELDS[k]){const al=(ALIASES[k]||{})[v.toLowerCase()];if(al){row.alias.push(`${v} → ${al}`);v=al}const m=similar(v,S.lookups[k]);if(m&&m.exact){if(m.v!==v)row.alias.push(`${v} → ${m.v}`);v=m.v}else{const key=k+'|'+v;nv[key]=nv[key]||{field:k,val:v,sug:m?.v||'',rows:[],choice:''};nv[key].rows.push(row.line)}}
+      row.v[k]=v}
+    const key=row.v[d.key];if(key){if(seen[key])row.err.push(`${LABEL[d.key]} ${key} ซ้ำกับแถว ${seen[key]}`);else seen[key]=row.line}
+    const cur=key?d.rows().find(x=>String(x[d.key])===String(key)):null;if(!key&&!row.err.length)row.err.push(`ไม่มี ${LABEL[d.key]}`);
+    let mv=null;if(!cur&&key){mv=S.log.find(l=>l.type==='เปลี่ยน ID'&&l.ds===d.name&&l.oldv===String(key));if(mv)row.err.push(`${LABEL[d.key]} ${key} ถูกเปลี่ยนเป็น ${mv.newv} แล้ว แก้ในไฟล์ หรือกด "แก้แถวนี้"`);
+      else if(S.log.some(l=>l.type==='ลบแถว'&&l.ds===d.name&&String(l.key)===String(key)&&!l.restored))row.warn.push('ID นี้เคยถูกลบ จะเพิ่มเป็นแถวใหม่')}
+    if(cur&&cur.off)row.warn.push('แถวนี้ปิดใช้งานอยู่ อัปเดตได้แต่ยังปิดอยู่');
+    if(!cur&&key&&!mv)for(const k of d.required)if(!row.v[k])row.err.push(`แถวใหม่ต้องมี ${LABEL[k]}`);row.cur=cur;out.push(row)});
+  im.rows=out;im.newVals=Object.values(nv).map(n=>({...n,choice:prev[n.field+'|'+n.val]||''}))}
+const resolved=(im,k,v)=>k==='pic'?v.map(p=>{const n=im.newVals.find(x=>x.field==='pic'&&x.val===p);return n&&n.choice==='map'?n.sug:p}):(n=>n&&n.choice==='map'?n.sug:v)(im.newVals.find(x=>x.field===k&&x.val===v));
+function classify(im){const res={add:[],upd:[],same:[],err:[]};im.rows.forEach(row=>{if(row.err.length||im.newVals.some(n=>n.choice==='skip'&&n.rows.includes(row.line)))return res.err.push(row);if(!row.cur)return res.add.push(row);
+  const diffs=[];for(const k in row.v){if(k===DS[im.ds].key)continue;const nv=resolved(im,k,row.v[k]);if(fmt(k,row.cur[k])!==fmt(k,nv))diffs.push([k,row.cur[k],nv])}row.diffs=diffs;diffs.length?res.upd.push(row):res.same.push(row)});return res}
+function previewView(im){const c=classify(im),d=DS[im.ds],alias=im.rows.flatMap(r=>r.alias),warnN=im.rows.filter(r=>r.warn.length).length,pending=im.newVals.filter(n=>!n.choice).length,okN=c.add.length+c.upd.length;
+  const rmList=im.src.filter(x=>im.removed.has(x.line));
+  const T={upd:['แก้ไข',c.upd],add:['เพิ่มใหม่',c.add],err:['Error',c.err],same:['ไม่เปลี่ยน',c.same]};if(rmList.length)T.rm=['เอาออกแล้ว',rmList];if(!T[im.tab])im.tab='upd';const list=T[im.tab][1];let tbl;
+  const ln=r=>`${r.line}${r.fixed?' <span class="tag ok" style="height:20px">แก้แล้ว</span>':''}`;
+  const acts=(r,fix)=>`<td style="white-space:nowrap;text-align:right">${fix?`<button class="btn sm" data-fix="${r.line}">แก้แถวนี้</button> `:''}<button class="btn sm g" data-rm="${r.line}">เอาออก</button></td>`;
+  if(im.tab==='upd')tbl=`<table><thead><tr><th>แถว</th><th>${LABEL[d.key]}</th><th>ช่อง</th><th>ค่าเดิม</th><th></th><th>ค่าใหม่</th><th></th></tr></thead><tbody>${list.flatMap(r=>r.diffs.map(([k,o,n],i)=>`<tr style="cursor:default"><td class="t2">${i?'':ln(r)}</td><td class="b6">${i?'':esc(r.v[d.key])}</td><td>${LABEL[k]}</td><td>${fmt(k,o)?`<span class="strike">${esc(fmt(k,o))}</span>`:'<span class="tag w">ว่าง</span>'}</td><td class="mu">→</td><td><span class="new">${esc(fmt(k,n))}</span> ${r.warn.map(w=>`<span class="tag w">${esc(w)}</span>`).join('')}</td>${i?'<td></td>':acts(r,true)}</tr>`)).join('')}</tbody></table>`;
+  else if(im.tab==='err')tbl=`<table><thead><tr><th>แถว</th><th>${LABEL[d.key]}</th><th>เหตุผล</th><th></th></tr></thead><tbody>${list.map(r=>`<tr style="cursor:default"><td class="t2">${ln(r)}</td><td class="b6">${esc(r.v[d.key]||'-')}</td><td style="color:var(--er)">${esc(r.err.join(' · ')||'ข้ามตามที่เลือกในส่วนค่าใหม่')}</td>${acts(r,true)}</tr>`).join('')}</tbody></table>`;
+  else if(im.tab==='rm')tbl=`<table><thead><tr><th>แถว</th><th>${LABEL[d.key]}</th><th>ข้อมูลในไฟล์</th><th></th></tr></thead><tbody>${list.map(x=>`<tr style="cursor:default"><td class="t2">${x.line}</td><td class="b6">${esc(x.v[d.key]||'-')}</td><td class="t2 trunc" style="max-width:420px">${esc(Object.entries(x.v).filter(([k,v])=>k!==d.key&&v).map(([k,v])=>LABEL[k]+': '+v).join(' · '))}</td><td style="text-align:right"><button class="btn sm" data-unrm="${x.line}">คืนเข้าล็อต</button></td></tr>`).join('')}</tbody></table>`;
+  else tbl=`<table><thead><tr><th>แถว</th>${d.cols.map(([,l])=>`<th>${H(l)}</th>`).join('')}${im.tab==='add'?'<th></th>':''}</tr></thead><tbody>${list.map(r=>`<tr style="cursor:default"><td class="t2">${ln(r)}</td>${d.cols.map(([k])=>`<td class="trunc">${esc(fmt(k,r.v[k]!==undefined?resolved(im,k,r.v[k]):r.cur?.[k]))}</td>`).join('')}${im.tab==='add'?acts(r,true):''}</tr>`).join('')}</tbody></table>`;
+  return `<div class="card" style="padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><b>${esc(im.file)}</b><span class="t2">${d.name} · ${im.src.length} แถว${im.removed.size?` (เอาออก ${im.removed.size})`:''}${im.fixed.size?` · แก้ใน preview ${im.fixed.size} แถว`:''} · ${esc(im.enc||'')} · จับคู่หัวคอลัมน์ได้ ${im.mapped} คอลัมน์${im.unknown.length?` · ข้าม "${im.unknown.map(esc).join('", "')}"`:''}${alias.length?` · แปลงค่าให้อัตโนมัติ ${alias.length} ช่อง เช่น ${esc(alias.slice(0,3).join(', '))}`:''}</span><div style="flex:1"></div><button class="btn sm" data-act="impAgain">เปลี่ยนไฟล์</button></div>
+  <div class="sums">${[['เพิ่มใหม่',c.add.length,'var(--ok)'],['แก้ไข',c.upd.length,'var(--pr)'],['ไม่เปลี่ยน',c.same.length,'var(--tx2)'],['Error · จะถูกข้าม',c.err.length,'var(--er)']].map(([l,n,col])=>`<div class="card sum" style="border-left-color:${col}"><div class="t2 b6" style="font-size:13px">${l}</div><div class="v" style="color:${col}">${n}</div></div>`).join('')}</div>
+  ${warnN?`<div class="note w">⚠ ${warnN} แถวมีคำเตือน แต่บันทึกได้</div>`:''}
+  ${im.newVals.length?`<div class="nvbox"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px"><b style="font-size:16px">พบค่าใหม่ ${im.newVals.length} ค่า · เลือกแล้ว ${im.newVals.length-pending} ใน ${im.newVals.length}</b><span class="t2" style="margin-left:auto;font-size:13px">ค่าใหม่จะเข้า popup เมื่อกดบันทึกเท่านั้น</span></div>
+  ${im.newVals.map((n,i)=>`<div class="nvrow"><span class="tag">${n.field==='pic'?'PIC':FIELDS[n.field].label}</span><b>"${esc(n.val)}"</b><span class="t2" style="font-size:13px">แถว ${n.rows.join(', ')}</span><div style="flex:1"></div>${n.choice?'<span style="color:var(--ok)">✓</span>':''}<select class="${n.choice?'':'need'}" data-nv="${i}" aria-label="จัดการค่า ${esc(n.val)}"><option value="" ${n.choice?'':'selected'} disabled>เลือกว่าจะทำอะไร</option><option value="add" ${n.choice==='add'?'selected':''}>${n.field==='pic'?'เพิ่มเป็นชื่อใหม่':'เพิ่มเป็นค่าใหม่'}</option>${n.sug?`<option value="map" ${n.choice==='map'?'selected':''}>แปลงเป็น "${esc(n.sug)}" (คล้ายกัน)</option>`:''}<option value="skip" ${n.choice==='skip'?'selected':''}>ข้ามแถวเหล่านี้</option></select></div>`).join('')}</div>`:''}
+  ${c.err.length?`<div class="note e">✎ ${c.err.length} แถวมี error · กด "แก้แถวนี้" ในแท็บ Error เพื่อแก้ตรงนี้ได้เลย ไม่ต้องกลับไปแก้ไฟล์</div>`:''}<div class="card tw"><div class="tabs">${Object.entries(T).map(([k,[l,a]])=>`<button class="${im.tab===k?'on':''}" data-tab="${k}">${l} <span class="tag ${im.tab===k?'b':''}">${a.length}</span></button>`).join('')}</div>${list.length?tbl:'<p class="t2" style="padding:20px">ไม่มีรายการ</p>'}</div>
+  <div class="foot"><span class="msg ${pending?'w':''}">${pending?`⚠ ยังต้องเลือกอีก ${pending} ค่าในส่วน "พบค่าใหม่" ก่อนบันทึก`:'🔒 ช่องว่างในไฟล์ไม่ลบค่าเดิม · import ไม่ลบแถว'}</span>${c.err.length?`<button class="btn d" data-act="dlErr">⇩ ดาวน์โหลดไฟล์ error (${c.err.length})</button>`:''}<button class="btn" data-act="impAgain">ยกเลิก</button><button class="btn p" ${okN&&!pending?'':'disabled'} data-act="confirmImp">✓ บันทึก ${okN} แถว</button></div>`}
+function fixRow(line){const im=S.ui.imp,d=DS[im.ds],src=im.src.find(x=>x.line===line),row=im.rows.find(r=>r.line===line),cur=row&&row.cur;
+  modal(`<div class="mh"><h3>แก้แถว ${line} ของไฟล์</h3><p>แก้เฉพาะในล็อตนี้ ไฟล์ต้นฉบับไม่เปลี่ยน · ${cur?'ช่องว่าง = ไม่เปลี่ยนค่าเดิม':'แถวใหม่'}</p></div><div class="mb">${row&&row.err.length?`<div class="note e">${esc(row.err.join(' · '))}</div>`:''}<div class="two">${d.cols.map(([k,l])=>`<div class="fld"><label class="lab">${THL[k]}${!cur&&d.required.includes(k)?' <i>*</i>':''}<code>${esc(H(l))}</code></label><input class="inp" data-fx="${k}" value="${esc(src.v[k]??'')}" placeholder="${cur?'เดิม: '+esc(fmt(k,cur[k])||'(ว่าง)'):''}"></div>`).join('')}</div></div><div class="mf"><button class="btn" data-act="closeModal">ยกเลิก</button><button class="btn p" id="fxok">ตรวจแถวนี้อีกครั้ง</button></div>`,'wide');
+  $('#fxok').onclick=()=>{document.querySelectorAll('[data-fx]').forEach(i=>{src.v[i.dataset.fx]=i.value});im.fixed.add(line);etl(im);closeModal();const r2=im.rows.find(r=>r.line===line),ok=r2&&!r2.err.length;if(ok&&im.tab==='err'&&!classify(im).err.length)im.tab=r2.cur?'upd':'add';render();toast(ok?`แถว ${line} ผ่านแล้ว`:`แถว ${line} ยังมี error`)}}
+function confirmModal(){const im=S.ui.imp,c=classify(im),cells=c.upd.reduce((n,r)=>n+r.diffs.length,0),nv=im.newVals.filter(n=>n.choice==='add').length;
+  modal(`<div class="mh"><h3>ยืนยันบันทึก ${c.add.length+c.upd.length} แถว</h3><p>${esc(im.file)} → ${DS[im.ds].name} · จะบันทึกเป็น Import #${S.batchNo+1}</p></div><div class="mb">${[['เพิ่มแถวใหม่',c.add.length,'var(--ok)'],['แก้แถวเดิม',`${c.upd.length} แถว · ${cells} ช่อง`,'var(--pr)'],['ข้าม (error)',c.err.length,'var(--er)'],['เอาออกเอง',im.removed.size,'var(--tx2)'],['ค่าใหม่เข้า popup',nv,'var(--pu)']].map(([l,v,col])=>`<div style="display:flex;padding:9px 0;border-bottom:1px solid var(--bd)"><span>${l}</span><b style="margin-left:auto;color:${col}">${v}</b></div>`).join('')}
+  <div class="note g" style="margin-top:14px">🔒 ช่องว่างในไฟล์ไม่ลบค่าเดิม · ไม่มีแถวไหนถูกลบ · ทุกช่องที่เปลี่ยนเก็บในประวัติ ย้อนดูได้</div></div><div class="mf"><button class="btn" data-act="closeModal">กลับไปตรวจ</button><button class="btn p" data-act="confirmGo">✓ ยืนยันบันทึก</button></div>`)}
+function confirmImport(){const im=S.ui.imp,d=DS[im.ds],c=classify(im),no=++S.batchNo,src='Import #'+no;let newv=0;
+  im.newVals.forEach(n=>{if(n.choice!=='add'||![...c.add,...c.upd].some(r=>n.rows.includes(r.line)))return;if(n.field==='pic'){if(!allPeople().includes(n.val)){S.people.push(n.val);newv++;addLog('ค่าใน popup','-','PIC','เพิ่มชื่อ','',n.val,src)}}else if(!S.lookups[n.field].includes(n.val)){S.lookups[n.field].push(n.val);S.meta[n.field+'|'+n.val]={by:S.user.name,ts:Date.now()};newv++;addLog('ค่าใน popup','-',FIELDS[n.field].label,'เพิ่มค่า','',n.val,src)}});
+  c.add.forEach(r=>{const o={updated:Date.now(),updated_by:S.user.name};d.cols.forEach(([k])=>o[k]=k==='pic'?[]:k==='approve'?null:'');for(const k in r.v)o[k]=resolved(im,k,r.v[k]);if(!o.pic.length)o.pic=[S.user.name];d.rows().unshift(o);addLog('เพิ่มแถว',d.name,o[d.key],'','',o.site_name||o.campaign_name||'',src)});
+  c.upd.forEach(r=>{r.diffs.forEach(([k,o,n])=>{addLog('แก้ไข',d.name,r.cur[d.key],LABEL[k],fmt(k,o),fmt(k,n),src);r.cur[k]=k==='pic'?[...n]:n});touch(r.cur)});
+  const res={no,add:c.add.length,upd:c.upd.length,skip:c.err.length,newv};
+  S.batches.unshift({no,ds:im.ds,file:im.file,who:S.user.name,ts:Date.now(),rows:im.src.length,add:res.add,upd:res.upd,same:c.same.length,skip:res.skip,newv,fixed:im.fixed.size,removed:im.removed.size,cells:c.upd.reduce((n,r)=>n+r.diffs.length,0),enc:im.enc||'',errors:c.err.map(r=>({line:r.line,key:r.v[d.key]||'',reason:r.err.join(' · ')||'ข้ามตามที่เลือกในส่วนค่าใหม่'}))});addLog('Import',d.name,'#'+no,im.file,'',`เพิ่ม ${res.add} · แก้ ${res.upd} · ข้าม ${res.skip}`,'ไฟล์');im.result=res;im.step=4;render();toast('Import เสร็จแล้ว')}
+function histView(){const B=S.batches;
+  return `<div class="card tw"><table><thead><tr><th style="width:auto;padding-left:20px">ล็อต</th><th>ไฟล์</th><th>ชุดข้อมูล</th><th>โดย</th><th>เมื่อ</th><th>เพิ่ม</th><th>แก้</th><th>ข้าม</th><th>ค่าใหม่</th><th>สถานะ</th><th></th></tr></thead><tbody>${B.map(b=>`<tr data-batch="${b.no}"><td class="b6" style="width:auto;padding-left:20px">#${b.no}</td><td><span class="trunc" style="display:inline-block;max-width:220px;vertical-align:middle" title="${esc(b.file)}">${esc(b.file)}</span><div class="t2" style="font-size:12px">${b.rows.toLocaleString()} แถว · ${esc(b.enc)}</div></td><td><span class="tag ${b.ds==='site'?'b':'pu'}">${DS[b.ds].name}</span></td><td>${esc(b.who)}</td><td class="t2" style="white-space:nowrap">${dateSpan(b.ts)}</td><td style="color:var(--ok);font-weight:600">${b.add}</td><td style="color:var(--pr);font-weight:600">${b.upd.toLocaleString()}</td><td style="color:${b.skip?'var(--er)':'var(--mu)'};font-weight:600">${b.skip}</td><td>${b.newv}</td><td>${b.skip?`<span class="tag w">สำเร็จ · ข้าม ${b.skip} แถว</span>`:'<span class="tag ok">สำเร็จทั้งหมด</span>'}</td><td><span class="lnk">ดู ›</span></td></tr>`).join('')}</tbody></table></div>
+  <p class="t2" style="font-size:13px">ทุกล็อตผ่านหน้า preview ก่อนบันทึก จึงไม่มีสถานะ "ล้มเหลว" · แถวที่มี error ถูกข้าม ส่วนที่เหลือบันทึกได้</p>`}
+function batchModal(no){const b=S.batches.find(x=>x.no===no),d=DS[b.ds];
+  modal(`<div class="mh"><h3>Import #${b.no} · ${esc(b.file)}</h3><p>${d.name} · ${esc(b.who)} · ${fullDate(b.ts)} · ${b.rows.toLocaleString()} แถวในไฟล์ · ${esc(b.enc)}</p></div><div class="mb">
+  <div class="sums" style="margin:6px 0 12px">${[['เพิ่มใหม่',b.add,'var(--ok)'],['แก้ไข',`${b.upd.toLocaleString()}`,'var(--pr)',`${b.cells.toLocaleString()} ช่อง`],['ไม่เปลี่ยน',b.same,'var(--tx2)'],['ข้าม',b.skip,'var(--er)']].map(([l,n,col,sub])=>`<div class="card sum" style="border-left-color:${col}"><div class="t2 b6" style="font-size:13px">${l}</div><div class="v" style="color:${col}">${n}</div>${sub?`<div class="t2" style="font-size:12px">${sub}</div>`:''}</div>`).join('')}</div>
+  <p class="t2" style="margin:0 0 12px">แก้ใน preview ${b.fixed} แถว · เอาออกเอง ${b.removed} แถว · ค่าใหม่เข้า popup ${b.newv} ค่า</p>
+  ${b.errors.length?`<b>แถวที่ถูกข้าม ${b.errors.length} แถว</b><table style="margin-top:8px"><thead><tr><th style="width:auto">แถวในไฟล์</th><th>${LABEL[d.key]}</th><th>เหตุผล</th></tr></thead><tbody>${b.errors.map(e=>`<tr style="cursor:default"><td class="t2" style="width:auto">${e.line}</td><td class="b6">${esc(e.key)}</td><td style="color:var(--er)">${esc(e.reason)}</td></tr>`).join('')}</tbody></table>`:'<div class="note b">ไม่มีแถวที่ถูกข้าม</div>'}</div>
+  <div class="mf"><button class="btn" data-act="closeModal">ปิด</button>${b.errors.length?`<button class="btn" data-dlbatch="${b.no}">⇩ ไฟล์ error</button>`:''}<button class="btn p" data-logsrc="Import #${b.no}">ดูทุกช่องที่เปลี่ยนในประวัติ ›</button></div>`,'wide')}
+function template(ds){const d=DS[ds],ex=ds==='site'?{account_id:'10021',account_name:'ตัวอย่าง จำกัด',account_type:'Local Publisher',site_id:'59999',site_name:'ตัวอย่างรีวิว',site_type:'KOC',pic:'Mint / Aom',site_type_int:'Blog',site_traffic:'Facebook page'}:{campaign_number:'1999',campaign_name:'Brand ตัวอย่าง',campaign_type:'EC-RT',pic:'Aom',approve:'85%'};
+  return csvOf([Object.fromEntries(d.cols.map(([k,l])=>[l,ex[k]]))])}
+function csvOf(rows){const cols=Object.keys(rows[0]||{});const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return [cols.map(q).join(','),...rows.map(r=>cols.map(c=>q(r[c])).join(','))].join('\r\n')}
+function dl(text,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click()}
+
+// ===================== export =====================
+let EXP=null;
+function exportDs(ds){const d=DS[ds],rows=d.rows().filter(r=>!r.off).map(r=>Object.fromEntries(d.cols.map(([k,l])=>[l,k==='pic'?r.pic.join(' / '):k==='approve'?(r.approve??''):(r[k]??'')])));
+  const name=`${d.name}_${new Date().toLocaleDateString('sv-SE')}.csv`;EXP={rows,name};const cols=d.cols.map(c=>c[1]);
+  modal(`<div class="mh"><h3>Export ${esc(d.name)}</h3><p>${esc(name)} · ${rows.length} แถว · หัวคอลัมน์เหมือนไฟล์เดิม · PIC หลายคนคั่นด้วย " / "</p></div><div class="mb tw"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,5).map(r=>`<tr style="cursor:default">${cols.map(c=>`<td class="trunc" style="max-width:150px">${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <div class="note g" style="margin-top:12px">export ทุกแถวที่ใช้งานอยู่ ไม่รวมแถวที่ปิดใช้งาน · ถ้าเปิดในหน้า artifact แล้วดาวน์โหลดไม่ได้ ให้ใช้ปุ่มคัดลอก</div></div>
+  <div class="mf"><button class="btn" data-act="closeModal">ปิด</button><button class="btn" data-act="copyCsv">คัดลอก CSV</button><button class="btn p" data-act="dlCsv">⇩ ดาวน์โหลด</button></div>`);addLog('Export',d.name,'-','ไฟล์','',name,'หน้าจอ')}
+
+// ===================== history =====================
+function logView(){const types=[...new Set(S.log.map(l=>l.type))],who=[...new Set(S.log.map(l=>l.who))],u=S.ui;let list=S.log.filter(l=>(!u.logType||l.type===u.logType)&&(!u.logWho||l.who===u.logWho)&&(!u.logSrc||l.src===u.logSrc||(l.type==='Import'&&'Import '+l.key===u.logSrc))&&(!u.logKey||l.ds+'|'+l.key===u.logKey)).sort((a,b)=>b.ts-a.ts);
+  let lastDay='',html='';list.forEach(l=>{const day=relDate(l.ts).split(' ')[0]==='วันนี้'?'วันนี้':relDate(l.ts).startsWith('เมื่อวาน')?'เมื่อวาน':relDate(l.ts);if(day!==lastDay){html+=`<div class="day">${day}</div>`;lastDay=day}
+    const col={Import:'b','ค่าใน popup':'pu','เพิ่มแถว':'ok','กู้คืนแถว':'ok','ลบแถว':'e','ปิดใช้งาน':'w','เปลี่ยน ID':'b'}[l.type]||'';const li=S.log.indexOf(l);const t=new Date(l.ts);
+    html+=`<div class="li"><span class="t2" title="${fullDate(l.ts)}">${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}</span><div class="av avs">${esc(l.who[0])}</div><b>${esc(l.who)}</b><span><span class="tag ${col}">${esc(l.type)}</span></span><span class="b6">${l.ds!=='-'?esc(l.ds)+' ':''}${esc(l.key)}</span><span class="t2">${esc(l.field)}</span><span>${l.oldv?`<span class="strike">${esc(l.oldv)}</span> → `:''}<b style="color:${l.type==='Import'?'var(--tx)':'var(--ok)'}">${esc(l.newv)}</b></span><span class="t2" style="text-align:right;font-size:13px">${l.snap&&!l.restored?`<button class="btn sm" data-restore="${li}">กู้คืน</button>`:esc(l.src)}</span></div>`});
+  const extra=u.logSrc||u.logKey?`<span class="tag b" style="height:30px">กรอง: ${esc(u.logSrc||u.logKey.replace('|',' '))} <button class="ib x" style="width:20px;height:20px;font-size:14px;color:var(--prd)" data-act="clearLogX" aria-label="ล้างตัวกรอง">×</button></span>`:'';
+  return `<div class="ph"><div><h1>${L('ประวัติการเปลี่ยนแปลง','Change history')}</h1><p>ใครทำ เมื่อไร เปลี่ยนจากอะไรเป็นอะไร</p></div><div class="sp"></div><select class="sel" data-logwho><option value="">คน: ทุกคน</option>${who.map(w=>`<option ${u.logWho===w?'selected':''}>${esc(w)}</option>`).join('')}</select></div>
+  <div class="toolbar">${extra}<button class="chip ${!u.logType?'on':''}" data-logtype="">ทั้งหมด<small>${S.log.length}</small></button>${types.map(t=>`<button class="chip ${u.logType===t?'on':''}" data-logtype="${esc(t)}">${esc(t)}<small>${S.log.filter(l=>l.type===t).length}</small></button>`).join('')}</div>
+  <div class="card loglist" style="padding-bottom:8px">${html||'<p class="t2" style="padding:20px">ยังไม่มีประวัติตามตัวกรองนี้</p>'}</div><p class="t2" style="font-size:13px">ชี้ที่เวลาเพื่อดูวันเวลาเต็ม</p>`}
+
+// ===================== dev tools (ทีม dev) =====================
+function adminValuesView(){const k=S.ui.adminField,use=usage(k),isPic=k==='pic',vals=isPic?[...allPeople(),...SPECIAL]:S.lookups[k];
+  const sorted=vals.slice().sort((a,b)=>(use[b]||0)-(use[a]||0));
+  return `<div class="ph"><div><h1>ค่าใน popup</h1><p>เพิ่ม เปลี่ยนชื่อ หรือรวมค่าที่ซ้ำความหมาย ระบบแก้ทุกแถวที่ใช้ค่านั้นและบันทึกประวัติ</p></div></div>
+  <div class="adm"><div class="card flist" style="padding:10px">${[...Object.keys(FIELDS),'pic'].map(f=>`<button class="${k===f?'on':''}" data-afield="${f}">${f==='pic'?'PIC':FIELDS[f].label}<small>${f==='pic'?'ทั้งสองชุด':DS[FIELDS[f].ds].name} · ${f==='pic'?allPeople().length+SPECIAL.length+' ชื่อ':S.lookups[f].length+' ค่า'}</small></button>`).join('')}</div>
+  <div class="card"><div class="ch"><h3>${isPic?'PIC':FIELDS[k].label}</h3><div class="sp"></div>${isPic?'':`<button class="btn sm" data-aadd="${k}">+ เพิ่มค่า</button>`}</div>
+  <div class="vrow t2 b6" style="font-size:12px"><span>ค่า</span><span>ใช้อยู่</span><span>เพิ่มโดย</span><span></span></div>
+  ${sorted.map(v=>{const sim=!isPic&&similar(v,vals.filter(x=>x!==v)),m=S.meta[k+'|'+v];return `<div class="vrow ${sim?'hl':''}"><span>${SPECIAL.includes(v)?`<span class="tag sp">${esc(v)}</span>`:`<b>${esc(v)}</b>`} ${sim?`<span class="tag w">คล้าย ${esc(sim.v)}</span>`:''}</span><span class="t2">${(use[v]||0).toLocaleString()} แถว</span><span class="t2">${isPic?(SPECIAL.includes(v)?'ชื่อพิเศษ':'-'):esc(m?.by||'-')}${m?.ts?' · '+relDate(m.ts):''}</span><span>${isPic?'':`<button class="btn sm" data-arename="${esc(v)}">เปลี่ยนชื่อ</button> <button class="btn sm" data-amerge="${esc(v)}">รวมเข้ากับ…</button>`}</span></div>`}).join('')}</div></div>`}
+function adminRename(k,v){modal(`<div class="mh"><h3>เปลี่ยนชื่อ "${esc(v)}"</h3><p>ทุกแถวที่ใช้ค่านี้ (${usage(k)[v]||0} แถว) จะเปลี่ยนตาม</p></div><div class="mb"><input class="inp" id="rn" value="${esc(v)}"></div><div class="mf"><button class="btn" data-act="closeModal">ยกเลิก</button><button class="btn p" id="rnok">บันทึก</button></div>`);
+  $('#rnok').onclick=()=>{const nv=clean($('#rn').value);if(!nv||nv===v)return closeModal();if(S.lookups[k].includes(nv))return toast('มีค่านี้อยู่แล้ว ใช้ "รวมเข้ากับ" แทน');S.lookups[k]=S.lookups[k].map(x=>x===v?nv:x);S.meta[k+'|'+nv]=S.meta[k+'|'+v];const rows=(FIELDS[k].ds==='site'?S.sites:S.camps).filter(r=>r[k]===v);rows.forEach(r=>r[k]=nv);addLog('ค่าใน popup','-',FIELDS[k].label,`เปลี่ยนชื่อ · ${rows.length} แถว`,v,nv,'ทีม dev');closeModal();render();toast(`เปลี่ยน ${rows.length} แถว`)}}
+function adminMerge(k,v){let target='';const others=S.lookups[k].filter(x=>x!==v),sim=similar(v,others);if(sim)target=sim.v;
+  const draw=()=>modal(`<div class="mh"><h3>รวม "${esc(v)}" เข้ากับค่าอื่น</h3><p>${usage(k)[v]||0} แถวที่ใช้ "${esc(v)}" จะเปลี่ยนเป็นค่าที่เลือก แล้ว "${esc(v)}" จะถูกลบออกจาก popup</p></div><div class="mb"><div class="toolbar">${others.map(x=>`<button class="chip ${x===target?'on':''}" data-mt="${esc(x)}">${esc(x)}</button>`).join('')}</div>${target?`<div class="note b">${esc(v)} → ${esc(target)} · ${usage(k)[v]||0} แถว · บันทึกในประวัติ</div>`:''}</div><div class="mf"><button class="btn" data-act="closeModal">ยกเลิก</button><button class="btn p" id="mok" ${target?'':'disabled'}>✓ รวมค่า</button></div>`);
+  draw();const bind=()=>{$('.modal').onclick=e=>{const b=e.target.closest('[data-mt]');if(b){target=b.dataset.mt;draw();bind()}};const ok=$('#mok');if(ok)ok.onclick=()=>{const rows=(FIELDS[k].ds==='site'?S.sites:S.camps).filter(r=>r[k]===v);rows.forEach(r=>r[k]=target);S.lookups[k]=others;addLog('ค่าใน popup','-',FIELDS[k].label,`รวมค่า · ${rows.length} แถว`,v,target,'ทีม dev');closeModal();render();toast(`รวมแล้ว ${rows.length} แถว`)}};bind()}
+function adminUsersView(){const A=S.accounts,on=A.filter(a=>a.active!==false);
+  return `<div class="ph"><div><h1>${L('ผู้ใช้และทีม','Users & teams')}</h1><p>เฉพาะทีม dev เห็นหน้านี้ · ปิดบัญชีคนที่ลาออก รีเซ็ตรหัสผ่าน และแก้ทีม · ทุกการกระทำบันทึกในประวัติ</p></div><div class="sp"></div><button class="btn" data-ulog="1">ประวัติการจัดการผู้ใช้ ›</button></div>
+  <div class="ukp">${[['ผู้ใช้ทั้งหมด',A.length],['ใช้งานอยู่',on.length,'var(--ok)'],['ปิดใช้งาน',A.length-on.length,'var(--tx2)'],['OPT / SP',`${on.filter(a=>!a.dev&&a.team==='OPT').length} / ${on.filter(a=>!a.dev&&a.team==='SP').length}`]].map(([l,v,c])=>`<div class="card kpi"><div class="l">${l}</div><div class="v" style="color:${c||'var(--tx)'}">${v}</div></div>`).join('')}</div>
+  <div class="card" style="margin-bottom:20px"><div class="ch"><h3>ผู้ใช้ ${A.length} คน</h3></div><div class="tw"><table><thead><tr><th style="width:auto;padding-left:20px">ชื่อ (PIC)</th><th>email</th><th>ทีม</th><th>ประเภท</th><th>สถานะ</th><th>login ล่าสุด</th><th></th></tr></thead><tbody>${A.map(a=>{const off=a.active===false,me=a===S.user;return `<tr style="cursor:default;${off?'color:var(--mu)':''}"><td style="width:auto;padding-left:20px" class="b6">${esc(a.name)}${me?' <span class="t2" style="font-weight:400">(คุณ)</span>':''}</td><td class="t2">${esc(a.email)}</td><td>${a.dev?'<span class="tag">dev</span>':`<span class="tag ${a.team==='OPT'?'b':'pu'}">${a.team}</span>`}</td><td class="t2">${a.dev?'ทีม dev':'ผู้ใช้'}</td><td>${off?'<span class="tag">ปิดใช้งาน</span>':a.mustChange?'<span class="tag w">รอตั้งรหัสใหม่</span>':'<span class="tag ok">ใช้งาน</span>'}</td><td class="t2" style="white-space:nowrap">${a.last?dateSpan(a.last):'-'}</td>
+  <td style="white-space:nowrap;text-align:right;padding-right:16px"><button class="btn sm" data-uedit="${esc(a.email)}">แก้ไข</button> <button class="btn sm" data-ureset="${esc(a.email)}" ${off?'disabled':''}>รีเซ็ตรหัสผ่าน</button> <button class="btn sm ${off?'':'d'}" data-utog="${esc(a.email)}" ${me?'disabled title="ปิดบัญชีตัวเองไม่ได้"':''}>${off?'เปิดใช้งาน':'ปิดใช้งาน'}</button></td></tr>`}).join('')}</tbody></table></div>
+  <p class="t2" style="padding:0 20px 14px;font-size:13px;margin:10px 0 0">ปิดใช้งาน = login ไม่ได้ แต่ชื่อยังอยู่ใน PIC และประวัติเดิมครบ · ระบบจริงไม่ลบบัญชีทิ้ง</p></div>
+  <div class="card"><div class="ch"><h3>ทีมกับชุดข้อมูล</h3></div><table><thead><tr><th style="width:auto;padding-left:20px">ทีม</th><th>Site_ID_TH</th><th>Campaign</th></tr></thead><tbody>${['OPT','SP'].map(t=>`<tr style="cursor:default"><td style="width:auto;padding-left:20px" class="b6">${t}</td>${['site','camp'].map(ds=>`<td><label class="tog"><input type="checkbox" ${S.teamPerm[t][ds]?'checked':''} data-perm="${t}|${ds}"> ${S.teamPerm[t][ds]?'แก้ได้':'ดูได้อย่างเดียว'}</label></td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p class="t2" style="padding:0 20px 14px;font-size:13px">ค่าเริ่มต้นให้ทั้งสองทีมแก้ได้ทั้งหมด · ทีม dev แก้ได้เสมอ</p></div>`}
+function uEdit(email){const a=S.accounts.find(x=>x.email===email);let team=a.team,role=a.admin?'admin':'user';
+  const draw=()=>{modal(`<div class="mh"><h3>แก้ไข ${esc(a.name)}</h3><p>${esc(a.email)}</p></div><div class="mb"><div class="fld"><label class="lab">ทีม</label><div class="segs">${['OPT','SP'].map(t=>`<button class="seg ${team===t?'on':''}" data-ut="${t}">${t}</button>`).join('')}</div></div><div class="t2" style="font-size:13px">ชื่อ PIC ให้ผู้ใช้แก้เองในโปรไฟล์ หรือทีม dev รวมชื่อที่หน้า "ค่าใน popup"</div></div><div class="mf"><button class="btn" data-act="closeModal">ยกเลิก</button><button class="btn p" id="ueok">บันทึก</button></div>`);
+    $('.modal').addEventListener('click',e=>{const b=e.target.closest('[data-ut],[data-ur]');if(!b)return;if(b.dataset.ut)team=b.dataset.ut;if(b.dataset.ur)role=b.dataset.ur;draw()});
+    $('#ueok').onclick=()=>{if(team!==a.team){addLog('ผู้ใช้','-',a.email,'ทีม',a.team,team,'ทีม dev');a.team=team}closeModal();render();toast('บันทึกแล้ว')}};draw()}
+function uReset(email){const a=S.accounts.find(x=>x.email===email),tmp='Tmp-'+(1000+Math.floor(Math.random()*9000));
+  modal(`<div class="mh"><h3>รีเซ็ตรหัสผ่าน ${esc(a.name)}</h3><p>${esc(a.email)} จะต้องตั้งรหัสใหม่ตอน login ครั้งถัดไป</p></div><div class="mb"><div class="note b">ระบบจริงส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ email ของผู้ใช้ ไม่แสดงรหัสให้ใครเห็น · บัญชีที่ใช้ Google login ไม่ต้องรีเซ็ต</div><div class="t2" style="font-size:13px">ใน prototype ใช้รหัสชั่วคราวนี้ทดลอง login ได้</div><div class="tmp">${tmp}</div></div><div class="mf"><button class="btn" data-act="closeModal">ยกเลิก</button><button class="btn p" id="urok">รีเซ็ต</button></div>`);
+  $('#urok').onclick=()=>{a.pw=tmp;a.mustChange=true;addLog('ผู้ใช้','-',a.email,'รหัสผ่าน','','รีเซ็ต · ต้องตั้งใหม่','ทีม dev');closeModal();render();toast(`รีเซ็ตแล้ว · รหัสชั่วคราว ${tmp}`)}}
+function uToggle(email){const a=S.accounts.find(x=>x.email===email),off=a.active===false;
+  const doIt=()=>{a.active=off;addLog('ผู้ใช้','-',a.email,'สถานะ',off?'ปิดใช้งาน':'ใช้งาน',off?'ใช้งาน':'ปิดใช้งาน','ทีม dev');closeModal();render();toast(off?`เปิดใช้งาน ${a.name} แล้ว`:`ปิดใช้งาน ${a.name} แล้ว`)};
+  if(off)return doIt();modal(`<div class="mh"><h3>ปิดใช้งาน ${esc(a.name)}?</h3><p>${esc(a.email)} จะ login ไม่ได้ · ชื่อยังอยู่ใน PIC ${(usage('pic')[a.name]||0).toLocaleString()} แถว และประวัติยังอยู่ครบ</p></div><div class="mf"><button class="btn" data-act="closeModal">ยกเลิก</button><button class="btn d" id="utok">ปิดใช้งาน</button></div>`);$('#utok').onclick=doIt}
+
+// ===================== events =====================
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='loginForm')doLogin();else if(e.target.id==='regForm')doReg1();else if(e.target.dataset.search){const ds=e.target.dataset.search;S.ui[ds].q=e.target.q.value;S.ui[ds].page=0;render()}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.ed&&ED){const k=t.dataset.ed;ED.data[k]=k==='approve'?(t.value===''?null:parseFloat(t.value)/100):t.value;if(k==='approve'){const w=$('#arw');if(w)w.innerHTML=ED.data.approve>1?'<div class="note w" style="margin-top:8px">⚠ เกิน 100% บันทึกได้ แต่ตรวจอีกครั้ง</div>':''}const n=countChanges(),s=$('.df span');if(s){s.textContent=n?`เปลี่ยน ${n} ช่อง`:'';s.style.color='var(--pr)';s.style.fontWeight=600}}
+  if(t.id==='pn')S.reg.name=clean(t.value)});
+document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
+  if(t.id==='pn'){render();return}
+  if(ds.sel){const [d,k]=ds.sel.split('|');t.checked?S.ui[d].sel.add(k):S.ui[d].sel.delete(k);render()}
+  else if(ds.selpage){const d=ds.selpage;document.querySelectorAll('tbody [data-sel]').forEach(cb=>{const k=cb.dataset.sel.split('|')[1];t.checked?S.ui[d].sel.add(k):S.ui[d].sel.delete(k)});render()}
+  else if(ds.filter){const [d,f]=ds.filter.split('|');S.ui[d][f]=t.value;S.ui[d].page=0;render()}
+  else if(ds.blankany){S.ui[ds.blankany].blank=t.checked?'any':'';S.ui[ds.blankany].page=0;render()}
+  else if(ds.showoff){S.ui[ds.showoff].showOff=t.checked;S.ui[ds.showoff].page=0;render()}
+  else if(ds.nv!==undefined){S.ui.imp.newVals[+ds.nv].choice=t.value;render()}
+  else if('logwho' in ds){S.ui.logWho=t.value;render()}
+  else if(ds.perm){const [tm,d]=ds.perm.split('|');S.teamPerm[tm][d]=t.checked;addLog('สิทธิ์ทีม','-',tm,DS[d].name,t.checked?'ดูอย่างเดียว':'แก้ได้',t.checked?'แก้ได้':'ดูอย่างเดียว','Admin');render()}
+  else if(ds.col){t.checked?S.ui.site.hide.delete(ds.col):S.ui.site.hide.add(ds.col);t.closest('.radio').classList.toggle('on',t.checked);render();colsModal()}
+  else if(t.id==='fileIn')readFile(t.files[0])});
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('hov')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');d&&d.classList.remove('hov')});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.remove('hov');readFile(e.dataTransfer.files[0])}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(POP)closePop();else if($('.modal-bg'))closeModal();else if(ED)closeDrawer()}});
+document.addEventListener('mousedown',e=>{if(POP&&!POP.el.contains(e.target)&&!e.target.closest('[data-pk],[data-quick],[data-bulk],[data-segadd]'))closePop()});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a,[data-row],[data-batch],label.radio');if(!t)return;const ds=t.dataset;
+  if(POP&&POP.el.contains(t)){if(ds.pi!==undefined)popChoose(+ds.pi);else if(ds.pv){const cb=POP.onPick,f=POP.field;if(POP.multi){POP.cur.includes(ds.pv)?POP.cur=POP.cur.filter(x=>x!==ds.pv):POP.cur.push(ds.pv);popList()}else{pushRecent(f,ds.pv);closePop();cb(ds.pv)}}else if(ds.act==='popApply'){const cb=POP.onPick,v=[...POP.cur];closePop();cb(v)}return}
+  if(ds.go){go(ds.go);return}
+  if(ds.delrow){const [d,k]=ds.delrow.split('|');delModal(d,[k]);return}
+  if(ds.reonsel){const d=DS[ds.reonsel],sel=S.ui[ds.reonsel].sel,rows=d.rows().filter(r=>sel.has(String(r[d.key]))&&r.off);rows.forEach(r=>{r.off=false;r.offReason='';touch(r);addLog('เปิดใช้งาน',d.name,r[d.key],'','','ใช้งาน','หน้าจอ')});sel.clear();render();toast(`เปิดใช้งาน ${rows.length} แถวแล้ว`);return}
+  if(ds.delsel){const d=DS[ds.delsel],sel=S.ui[ds.delsel].sel;delModal(ds.delsel,d.rows().filter(r=>sel.has(String(r[d.key]))&&!r.off).map(r=>String(r[d.key])));return}
+  if(ds.reon){const [d,k]=ds.reon.split('|'),r=DS[d].rows().find(x=>String(x[DS[d].key])===k);r.off=false;r.offReason='';touch(r);addLog('เปิดใช้งาน',DS[d].name,k,'','','ใช้งาน','หน้าจอ');closeDrawer();render();toast(`เปิดใช้งาน ${k} แล้ว`);return}
+  if(ds.restore){restoreRow(+ds.restore);return}
+  if(ds.uedit){uEdit(ds.uedit);return}if(ds.ureset){uReset(ds.ureset);return}if(ds.utog){uToggle(ds.utog);return}
+  if(ds.ulog){Object.assign(S.ui,{logType:'ผู้ใช้',logWho:'',logSrc:'',logKey:''});go('log');return}
+  if(ds.lang){S.lang=ds.lang;render();return}
+  if(ds.demo){$('#le').value=ds.demo;$('#lp').value='12345678';$('#lerr').textContent='';return}
+  if(ds.imptab){S.ui.impTab=ds.imptab;render();return}
+  if(ds.batch){batchModal(+ds.batch);return}
+  if(ds.dlbatch){const b=S.batches.find(x=>x.no===+ds.dlbatch);try{dl(csvOf(b.errors.map(e=>({แถว:e.line,key:e.key,error_reason:e.reason}))),`import_${b.no}_errors.csv`)}catch(_){toast('ดาวน์โหลดไม่ได้ในหน้านี้')}return}
+  if(ds.logsrc){closeModal();Object.assign(S.ui,{logSrc:ds.logsrc,logKey:'',logType:'',logWho:''});go('log');return}
+  if(ds.logkey){closeDrawer();Object.assign(S.ui,{logKey:ds.logkey,logSrc:'',logType:'',logWho:''});go('log');return}
+  if(ds.fix){fixRow(+ds.fix);return}
+  if(ds.rm){const im=S.ui.imp;im.removed.add(+ds.rm);etl(im);render();toast(`เอาแถว ${ds.rm} ออกจากล็อตแล้ว`);return}
+  if(ds.unrm){const im=S.ui.imp;im.removed.delete(+ds.unrm);etl(im);render();return}
+  if(ds.pname){S.reg.name=ds.pname;render();return}if(ds.team){S.reg.team=ds.team;render();return}
+  if(ds.gacc){closeModal();const a=S.accounts.find(x=>x.email===ds.gacc);if(a){S.user=a;S.page='home';render()}else{S.reg={email:ds.gacc,pw:'',pw2:'',name:'',team:''};S.auth='profile';render()}return}
+  if(ds.blank){const [d,k]=ds.blank.split('|');Object.assign(S.ui[d],{blank:k,q:'',type:'',page:0});go(d);return}
+  if(ds.type!==undefined&&t.classList.contains('chip')){const [d,v]=ds.type.split('|');S.ui[d].type=S.ui[d].type===v?'':v;S.ui[d].page=0;render();return}
+  if(ds.pg){const [d,n]=ds.pg.split('|');S.ui[d].page+=+n;render();window.scrollTo(0,0);return}
+  if(ds.quick){e.stopPropagation();const [d,k,f]=ds.quick.split('|');quickEdit(d,k,f,t);return}
+  if(ds.row&&!e.target.closest('[data-stop]')){const [d,k]=ds.row.split('|');openEdit(d,k);return}
+  if(ds.new){openEdit(ds.new,null);return}if(ds.newid){const [d,id]=ds.newid.split('|');openEdit(d,null,id);return}
+  if(ds.export){exportDs(ds.export);return}
+  if(ds.impds){S.ui.imp={ds:ds.impds,step:1};if(S.page!=='import')go('import');else render();return}
+  if(ds.bulk){const [d,k]=ds.bulk.split('|');bulkEdit(d,k,t);return}
+  if(ds.seg!==undefined&&ED){const i=ds.seg.indexOf('|'),k=ds.seg.slice(0,i),v=ds.seg.slice(i+1);ED.data[k]=v;drawer();return}
+  if(ds.segadd&&ED){const k=ds.segadd;openPop(t,{field:k,addOnly:true,title:`เพิ่มค่าใหม่ใน ${FIELDS[k].label}`,onPick:v=>{ED.data[k]=v;drawer()}});return}
+  if(ds.pk&&ED){const k=ds.pk;openPop(t,k==='pic'?{field:'pic',multi:true,cur:ED.data.pic,onPick:v=>{ED.data.pic=v;drawer()}}:{field:k,cur:ED.data[k],onPick:v=>{ED.data[k]=v;drawer()}});return}
+  if(ds.nav&&ED){gotoRow(+ds.nav);return}
+  if(ds.save!==undefined&&ED){trySave(ds.save==='1');return}
+  if(ds.tab){S.ui.imp.tab=ds.tab;render();return}
+  if(ds.logtype!==undefined){S.ui.logType=ds.logtype;render();return}
+  if(ds.afield){S.ui.adminField=ds.afield;render();return}
+  if(ds.aadd){openPop(t,{field:ds.aadd,addOnly:true,title:`เพิ่มค่าใน ${FIELDS[ds.aadd].label}`,onPick:()=>render()});return}
+  if(ds.arename){adminRename(S.ui.adminField,ds.arename);return}if(ds.amerge){adminMerge(S.ui.adminField,ds.amerge);return}
+  const a=ds.act;if(!a)return;
+  ({logout:()=>{S.user=null;S.navOpen=false;S.auth='login';closeDrawer();render()},google:googleFlow,toReg:()=>{S.auth='reg1';S.reg={email:'',pw:'',pw2:'',name:'',team:''};render()},toLogin:()=>{S.auth='login';render()},forgot:()=>toast('ระบบจริงจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ email'),
+    editProfile:()=>{closeDrawer();S.editProfile=true;S.reg={...S.reg,name:S.user.name,team:S.user.team};render()},cols:colsModal,colsAll:()=>{S.ui.site.hide.clear();render();colsModal()},saveProfile,cancelProfile:()=>{S.editProfile=false;render()},closeModal,closeDrawer,clearSel:()=>{S.ui[ds.ds].sel.clear();render()},
+    clearFilters:()=>{const d=S.page;Object.assign(S.ui[d],{q:'',type:'',pic:'',int:'',traf:'',acct:'',blank:'',page:0});render()},clearQ:()=>{S.ui[S.page].q='';render()},clearBlank:()=>{S.ui[S.page].blank='';render()},
+    sample:sampleFile,impAgain:()=>{S.ui.imp={ds:S.ui.imp.ds,step:1};render()},confirmImp:confirmModal,confirmGo:()=>{closeModal();confirmImport()},nav:()=>{S.navOpen=!S.navOpen;render()},
+    clearLogX:()=>{S.ui.logSrc='';S.ui.logKey='';render()},tpl:()=>{const d=DS[S.ui.imp.ds];try{dl(template(S.ui.imp.ds),`template_${d.name}.csv`);toast('เริ่มดาวน์โหลด template')}catch(_){toast('ดาวน์โหลดไม่ได้ในหน้านี้ ลองคัดลอก')}},
+    tplCopy:()=>navigator.clipboard.writeText(DS[S.ui.imp.ds].cols.map(c=>c[1]).join(',')).then(()=>toast('คัดลอกหัวคอลัมน์แล้ว'),()=>toast('คัดลอกไม่ได้')),
+    dlErr:()=>{const im=S.ui.imp,c=classify(im);try{dl(csvOf(c.err.map(r=>({แถว:r.line,key:r.v[DS[im.ds].key]||'',error_reason:r.err.join(' · ')||'ข้ามตามที่เลือก'}))),'import_errors.csv')}catch(_){toast('ดาวน์โหลดไม่ได้ในหน้านี้')}},
+    copyCsv:()=>navigator.clipboard.writeText(csvOf(EXP.rows)).then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้')),dlCsv:()=>{try{dl(csvOf(EXP.rows),EXP.name);toast('เริ่มดาวน์โหลด')}catch(_){toast('ดาวน์โหลดไม่ได้ในหน้านี้ ลองคัดลอก')}}}[a]||(()=>{}))();
+});
+document.addEventListener('mousedown',e=>{if(e.target.classList&&e.target.classList.contains('modal-bg'))closeModal()});
+window.__S=S;
+render();
+}
+</script>
+</body>
+</html>
